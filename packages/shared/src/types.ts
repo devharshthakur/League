@@ -1,6 +1,6 @@
 //defining types here 
 
-import type { resultSource, Tiebreaker } from "./constants";
+import type { ResultSource, Tiebreaker } from "./constants";
 
 export interface User{
 userId:string;
@@ -12,35 +12,38 @@ export interface UserRecord extends User{
     passwordHash:string;
 }
 
-export interface save{
+export interface Save{
     saveId:string;
     userId:string //FK
     number:number;
     userTeamId:string; //which team has the user selected in that particular save 
     name:string;
+    rngSeed :number;
+    createdAt:string;
+    currentSeasonId:string;
 }
 
 export interface Season{
-    seasonid:string;
-    saveId:string; 
-    name :string ; 
+    seasonId:string; //(PK)
+    saveId:string; //(FK)
     number:number;
     label :string;   // eg :- 2025/26 
 }
 
 export interface SeasonTeam{
-    seasonTeamId:string;
-    seasonCompetitionId:string;
-     teamid:string;
+    seasonTeamId:string; //(PK)
+    seasonCompetitionId:string; //(FK)
+    teamId:string; //(PK)
+    attackRating:number; //changed from Team as these rating can change season to season
+    defenseRating:number;
 }
 
 
 
 //schema for every competition
 export interface Competition{
-    competitionId:string;
+    competitionId:string; //(PK)
     name:string;
-    isSystem:boolean;
     avatar:string;
     createdAt:string;
 }
@@ -48,55 +51,54 @@ export interface Competition{
 /* this will define how the competiton will function
 as each competition has their own set of rules so that will be taken 
 care of inside this schema */
-export interface SeasonCompetiotion{
+export interface SeasonCompetition{
     seasonCompetitionId:string;//(PK)
-    seasonId:string;
+    seasonId:string; //(FK)
     competitionId:string;//(FK)
-    name:string;
     pointsWin:number;
-    pointsLoose:number;
+    pointsLoss:number;
     pointsDraw:number;
-    tieBreaker:Tiebreaker[]//tie breakers rules are different for each league 
+    tiebreaker:Tiebreaker[]//tie breakers rules are different for each league 
 }
 
 
 export interface Team{
     teamId:string;
     name:string;
-    attackRating:number;
-    defenseRating:number;
     ownerId:string|null//the user id who owns the team 
     //if the team is owned by a user:string
     //if the team is owned by the system ie not owned by user then null
 }
 
-export interface fixture{
+export interface Fixture{
     fixtureId:string;
     seasonCompetitionId:string; //(FK)
     homeTeamId:string;
     awayTeamId:string;
     leg : 1 | 2 | null;
-    matchDay:number;
+    matchday:number;
+    createdAt:string;
 }
 
 
 
 export interface Result{
-    id:string;
-    fixtureId:string
+    fixtureId:string //(FK)    //a unique id not needed as there is fixtureId already that connects to that unique match fixture 
     homeGoals:number;
     awayGoals:number;
-    source:resultSource;
+    source:ResultSource;
+    createdAt:string;
 }
 
 export interface StandingRow{
-    id:string;
-    teamId:string;
+    competitionid:string;  //(FK)
+    position:number;
+    teamId:string; //(FK)
     teamName:string;
     goalsScored:number;
     goalsConceded:number;
-    goalDiference:number;
-    PointsScored:number;
+    goalDifference:number;
+    pointsScored:number;
     gamesPlayed:number;
     won:number;
     loss:number;
