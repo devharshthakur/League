@@ -1,3 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# Allow esbuild's postinstall (needed by tsx / vite) to run.
+allowBuilds:
+  esbuild: true
