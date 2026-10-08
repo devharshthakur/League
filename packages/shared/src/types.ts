@@ -31,9 +31,9 @@ export interface Season{
 }
 
 export interface SeasonTeam{
-    seasonTeamId:string; //(PK)
+    seasonTeamId:string; //(PK) - this means this team playing in this competiton 
     seasonCompetitionId:string; //(FK)
-    teamId:string; //(PK)
+    teamId:string;  //this means this team EXISTS
     attackRating:number; //changed from Team as these rating can change season to season
     defenseRating:number;
 }
@@ -65,7 +65,6 @@ export interface SeasonCompetition{
 export interface Team{
     teamId:string;
     name:string;
-    ownerId:string|null//the user id who owns the team 
     //if the team is owned by a user:string
     //if the team is owned by the system ie not owned by user then null
 }
