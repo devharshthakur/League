@@ -5,7 +5,7 @@ CREATE TABLE users(
     name text NOT NULL,
     email text NOT NULL UNIQUE,
     passwordHash text NOT NULL,
-    createdAt timestamptz NOT NULL DEFAULT now()
+    createdAt timestamp NOT NULL DEFAULT now()
 );
 
 
@@ -32,7 +32,6 @@ CREATE TABLE save(
     rngSeed bigint NOT NULL,
     createdAt timestamptz NOT NULL DEFAULT now(),
     currentSeasonId uuid,
-    FOREIGN KEY (currentSeasonId) REFERENCES season(seasonId)
 );
 
 CREATE TABLE season(
@@ -48,7 +47,7 @@ CREATE TABLE competition(
     name text NOT NULL,
     isSystem boolean NOT NULL,
     avatar text,
-    createdAt timestamptz NOT NULL DEFAULT now(),
+    createdAt timestamp NOT NULL DEFAULT now(),
     ownerId uuid REFERENCES users(userId) ON DELETE SET NULL  --foreign key of user
 );
 
@@ -96,7 +95,7 @@ CREATE TABLE fixtures(
     FOREIGN KEY (homeTeamId) REFERENCES team(teamId),
     awayTeamId uuid NOT NULL,
     FOREIGN KEY (awayTeamId) REFERENCES team(teamId),
-    CHECK(homeTeamId <> awayTeamId),
+    CHECK(homeTeamId <> awayTeamId), -- TO CHECK WHETHER BOTH THE homeTeam and away teamId are same or not 
     leg leg_num,
     matchDay integer NOT NULL,
     createdAt timestamptz NOT NULL DEFAULT now()
@@ -119,5 +118,5 @@ CREATE TABLE result(
 -- save.currentSeasonId points at season(seasonId), but season.saveId points back at save.
 -- The FK can't be declared inline, so it's added here after both tables exist.
 ALTER TABLE save
-    ADD CONSTRAINT save_currentSeasonId_fkey
-    FOREIGN KEY (currentSeasonId) REFERENCES season(seasonId);
+ADD CONSTRAINT save_seasonId_fk
+FOREIGN KEY (currentSeasonId) REFERENCES season(seasonId);
