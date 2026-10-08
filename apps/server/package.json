@@ -7,14 +7,17 @@
     "dev": "tsx watch src/main.ts",
     "migrate": "tsx db/migrate.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "dotenv": "^18.0.5",
     "express": "^5.2.1",
     "pg": "^8.23.1",
     "pg-pool": "^3.14.0",
-    "pg-promise": "^12.7.1"
+    "pg-promise": "^12.7.1",
+    "prettier": "^3.9.9"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
