@@ -1,16 +1,7 @@
-import express, {
-  request,
-  type Express,
-  type Request,
-  type Response,
-} from "express";
-import "dotenv/config";
-import { query } from "./db/pool.ts";
 import app from "./app.ts";
+import { config } from "./config.ts";
 
-export const port = process.env.PORT;
+export const port = config.port;
 app.listen(port, () => {
   console.log(`Listening on port ${port}`);
 });
-
-//for checking database connection
