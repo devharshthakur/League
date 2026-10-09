@@ -14,8 +14,9 @@ CREATE TABLE team(
     name text NOT NULL,
     UNIQUE (name),
     attackRating integer NOT NULL,
-    defenseRating integer NOT NULL,
-    midfieldRating integer NOT NULL,
+    midfieldRating integer NOT NULL, 
+    defenseRating integer NOT NULL
+   
 );
 
 CREATE TYPE modes AS ENUM(
@@ -49,11 +50,13 @@ CREATE TABLE season(
 CREATE TABLE competition(
     competitionId uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     name text NOT NULL,
-    UNIQUE(name)
+    UNIQUE(name),
     isSystem boolean NOT NULL,
     avatar text,
     createdAt timestamp NOT NULL DEFAULT now(),
-    ownerId uuid REFERENCES users(userId) ON DELETE SET NULL  --foreign key of user
+    ownerId uuid REFERENCES users(userId) ON DELETE CASCADE  --foreign key of user
+    CONSTRAINT competition_owner_check
+    CHECK((isSystem AND ownerId IS NULL)OR(isSystem AND ownerId NOT NULL))
 );
 
 CREATE TYPE tiebreakers_rule AS ENUM(
@@ -83,6 +86,7 @@ CREATE TABLE seasonTeam(
     teamId uuid NOT NULL, --foreign key of team
     FOREIGN KEY (teamId) REFERENCES team(teamId),
     UNIQUE(teamId, seasonCompetitionId), --a team can only enter a competition once
+    midfieldRating integer NOT NULL,
     defenseRating integer NOT NULL,
     attackRating integer NOT NULL
 );
