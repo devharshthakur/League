@@ -11,7 +11,8 @@ CREATE TABLE users(
 
 CREATE TABLE team(
     teamId uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    name text NOT NULL
+    name text NOT NULL,
+    UNIQUE (name)
 );
 
 CREATE TYPE modes AS ENUM(
@@ -31,7 +32,7 @@ CREATE TABLE save(
     FOREIGN KEY (userTeamId) REFERENCES team(teamId),
     rngSeed bigint NOT NULL,
     createdAt timestamptz NOT NULL DEFAULT now(),
-    currentSeasonId uuid,
+    currentSeasonId uuid
 );
 
 CREATE TABLE season(
@@ -45,6 +46,7 @@ CREATE TABLE season(
 CREATE TABLE competition(
     competitionId uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     name text NOT NULL,
+    UNIQUE(name)
     isSystem boolean NOT NULL,
     avatar text,
     createdAt timestamp NOT NULL DEFAULT now(),
