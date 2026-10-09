@@ -15,7 +15,7 @@ CREATE TABLE team(
     UNIQUE (name),
     attackRating integer NOT NULL,
     defenseRating integer NOT NULL,
-    middle
+    midfieldRating integer NOT NULL,
 );
 
 CREATE TYPE modes AS ENUM(
