@@ -12,7 +12,10 @@ CREATE TABLE users(
 CREATE TABLE team(
     teamId uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     name text NOT NULL,
-    UNIQUE (name)
+    UNIQUE (name),
+    attackRating integer NOT NULL,
+    defenseRating integer NOT NULL,
+    middle
 );
 
 CREATE TYPE modes AS ENUM(
