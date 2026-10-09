@@ -145,14 +145,15 @@ export const PRESET_TEAM:TeamSeed[]=[
 //competition seed data
 export type CompetitionSeed={
     name:string,
-    avatar:string
+    avatar:string,
+    isSystem:boolean,
 }
 
 export const PRESET_COMPETITION:CompetitionSeed[]=[
-    {name:"Premier League",avatar:""},
-    {name:"La Liga",avatar:""},
-    {name:"Bundesliga",avatar:""},
-    {name:"Serie A",avatar:""},
-    {name:"Ligue 1", avatar:""},
-    {name:"Liga Portugal Betclic", avatar:""},
+    {name:"Premier League",avatar:"",isSystem:true},
+    {name:"La Liga",avatar:"",isSystem:true},
+    {name:"Bundesliga",avatar:"",isSystem:true},
+    {name:"Serie A",avatar:"",isSystem:true},
+    {name:"Ligue 1", avatar:"",isSystem:true},
+    {name:"Liga Portugal Betclic", avatar:"",isSystem:true},
 ]
