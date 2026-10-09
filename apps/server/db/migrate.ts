@@ -1,6 +1,5 @@
 import { readFile, readdir } from "node:fs/promises";
 import { Client } from "pg";
-import "dotenv/config";
 import { config } from "../src/config.ts";
 
 // The job: run the .sql files one by one, in order, and keep a ledger of what ran.

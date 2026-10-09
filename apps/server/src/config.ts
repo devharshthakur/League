@@ -1,4 +1,10 @@
-import "dotenv/config";
+import { config as loadEnv } from "dotenv";
+
+// Load apps/server/.env by an absolute path anchored to THIS file, so it works
+// no matter which directory the process is launched from. The default
+// "dotenv/config" resolves against process.cwd(), which silently misses the
+// file when scripts are run from the repo root. quiet keeps CI (no .env) silent.
+loadEnv({ path: new URL("../.env", import.meta.url), quiet: true });
 
 /**
  * Reads a required environment variable.
