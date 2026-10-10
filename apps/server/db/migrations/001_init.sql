@@ -54,9 +54,9 @@ CREATE TABLE competition(
     isSystem boolean NOT NULL,
     avatar text,
     createdAt timestamp NOT NULL DEFAULT now(),
-    ownerId uuid REFERENCES users(userId) ON DELETE CASCADE  --foreign key of user
+    ownerId uuid REFERENCES users(userId) ON DELETE CASCADE,  --foreign key of user
     CONSTRAINT competition_owner_check
-    CHECK((isSystem AND ownerId IS NULL)OR(isSystem AND ownerId NOT NULL))
+    CHECK((isSystem AND ownerId IS NULL)OR(NOT isSystem AND ownerId IS NOT NULL))
 );
 
 CREATE TYPE tiebreakers_rule AS ENUM(

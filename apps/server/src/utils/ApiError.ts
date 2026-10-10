@@ -15,7 +15,7 @@ export class ApiError extends Error {
     this.data = null;
     this.sucesss = false; // if there is an error then the success should be false
 
-    if (!stack) {
+    if (stack) {
       this.stack = stack;
     } else {
       Error.captureStackTrace(this, this.constructor);
