@@ -4,4 +4,5 @@ packages:
 
 # Allow esbuild's postinstall (needed by tsx / vite) to run.
 allowBuilds:
+  argon2: true
   esbuild: true
