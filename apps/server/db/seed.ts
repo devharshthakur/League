@@ -9,8 +9,7 @@ import type {
 } from "../../../packages/shared/src/constants.ts";
 import { config } from "../src/config.ts";
 
-// config.ts validates DATABASE_URL and throws a clear error if it's missing,
-// instead of failing later with a vaguer connection error.
+
 const connectionString = config.databaseUrl;
 
 // Each seeder returns the QueryResult. That is the real outcome signal: the
@@ -38,7 +37,8 @@ async function seedCompetition(
 ): Promise<QueryResult> {
   return client.query(
     `INSERT INTO competition(name,avatar,isSystem)
-     SELECT * FROM unnest($1::text[],$2::text[],$3::boolean[])`,
+     SELECT * FROM unnest($1::text[],$2::text[],$3::boolean[])
+     ON CONFLICT(name) DO NOTHING`,
     [
       competitions.map((c) => c.name),
       competitions.map((c) => c.avatar),
@@ -52,15 +52,17 @@ async function main(): Promise<void> {
   await client.connect();
 
   try {
-    // No truthiness test: a failed query throws, so there is nothing to poll.
-    // rowCount can legitimately be 0 (e.g. ON CONFLICT DO NOTHING on a re-run),
-    // so it is a count to log - not a success/failure signal.
+    await client.query(`BEGIN`);
     const teams = await seedTeams(client, PRESET_TEAM);
     const competitions = await seedCompetition(client, PRESET_COMPETITION);
 
     console.log(
       `Seeded ${teams.rowCount} team(s) and ${competitions.rowCount} competition(s).`,
     );
+    await client.query(`COMMIT`);
+  } catch (error) {
+    await client.query(`ROLLBACK`); // rolling back if the transaction fails
+    throw error; // rethrow the original error so the real cause is not lost
   } finally {
     await client.end(); // closing the client
   }
