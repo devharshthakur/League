@@ -48,3 +48,36 @@ async function userSignUp(req: Request, res: Response) {
 }
 
 
+async function userSignIn(req:Request,res:Response){
+    //user enters email password 
+    //we check the database if the user exists or not 
+    //if it doesnt exist then tell them to signup
+    //check if the password given by the user is correct or not 
+    //if the password is correct then create the session for the user using userId
+    //now the user is logged in
+
+    const {email,password} =req.body;
+    const {rows} = await query(`SELECT passwordHash,email,userId FROM users WHERE email =$1`,[email]); //this is hashed password stored in the database 
+    const storedPassword=rows[0].passwordHash; 
+    
+    const userAlreadyExists=await query(`SELECT email FROM users WHERE email=$1`,[email]);
+
+    if(!userAlreadyExists){
+        throw new ApiError(404,"User doesnt exist");
+        return;
+    }
+
+    const isValid:boolean = await HashedPasswordCheck(storedPassword,password); //checking if the password is correct or not
+    if(!isValid){
+        throw new ApiError(401,"Password is Incorrect");
+        return;
+    }
+
+    const userId=rows[0].userId;
+    const token = createSession(userId);
+
+    res
+    .status(201)
+    .cookie(SESSION_COOKIE,token,{ httpOnly: true, sameSite: "lax", path: "/" })
+    .json({userId,email})
+}
