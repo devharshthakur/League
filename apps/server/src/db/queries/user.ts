@@ -7,6 +7,7 @@ import { STATUS_CODES } from "node:http";
 import { config } from "../../config";
 import { ApiResponse } from "../../utils/ApiResponse.ts";
 import { ApiError } from "../../utils/ApiError";
+import type { queryResult } from "pg-promise";
 
 const SESSION_COOKIE=config.sessionSecret
 
@@ -23,7 +24,7 @@ async function userSignUp(req: Request, res: Response) {
   const hashedPassword = PasswordHash(password);
 
   const userAlreadyExists = await query(
-    `SELECT email,name FROM users WHERE email=${email}`,
+    `SELECT email,name FROM users WHERE email=$1`,[email],
   );
   if (userAlreadyExists) {
     throw new ApiError(409,"email already exists");
