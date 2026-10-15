@@ -124,6 +124,16 @@ CREATE TABLE result(
     createdAt timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE session(
+    sessionId uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    userId uuid NOT NULL, --foreign key
+    FOREIGN KEY (userId) REFERENCES users(userId),
+    expiresAt timestamptz NOT NULL,
+    createdAt timestamptz NOT NULL DEFAULT now()
+)
+
+
+
 -- save.currentSeasonId points at season(seasonId), but season.saveId points back at save.
 -- The FK can't be declared inline, so it's added here after both tables exist.
 ALTER TABLE save

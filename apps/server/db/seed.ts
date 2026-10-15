@@ -9,7 +9,6 @@ import type {
 } from "../../../packages/shared/src/constants.ts";
 import { config } from "../src/config.ts";
 
-
 const connectionString = config.databaseUrl;
 
 // Each seeder returns the QueryResult. That is the real outcome signal: the

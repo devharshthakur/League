@@ -21,3 +21,4 @@ CREATE INDEX IF NOT EXISTS idx_season_team_season_competition_id ON seasonTeam(s
 
 CREATE INDEX IF NOT EXISTS idx_season_competition_competition_id ON seasonCompetition(competitionId);
 
+CREATE INDEX IF NOT EXISTS idx_session_user_id ON session(userId)
