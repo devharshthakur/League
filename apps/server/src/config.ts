@@ -38,6 +38,7 @@ export const config = {
   env: optional("NODE_ENV", "development"),
   port: toPort(optional("PORT", "3000")),
   databaseUrl: required("DATABASE_URL"),
+  sessionSecret: required("SESSION_SECRET"),
 } as const;
 
 export type Config = typeof config;
