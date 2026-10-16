@@ -14,8 +14,8 @@ export const saveInput =z.object({
 })
 
 export const resultInput=z.object({
-    homeGoals:z.number,
-    awayGoals:z.number,
+    homeGoals:z.number().int().min(0),
+    awayGoals:z.number().int().min(0),
 })
 
 //derived types
