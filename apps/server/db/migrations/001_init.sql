@@ -16,12 +16,11 @@ CREATE TABLE team(
     attackRating integer NOT NULL,
     midfieldRating integer NOT NULL, 
     defenseRating integer NOT NULL
-   
 );
 
 CREATE TYPE modes AS ENUM(
     'career',
-    'sandbox'
+    'sandbox' 
 );
 
 CREATE TABLE save(
@@ -130,7 +129,7 @@ CREATE TABLE session(
     FOREIGN KEY (userId) REFERENCES users(userId),
     expiresAt timestamptz NOT NULL,
     createdAt timestamptz NOT NULL DEFAULT now()
-)
+);
 
 
 
