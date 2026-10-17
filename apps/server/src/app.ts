@@ -2,13 +2,14 @@ import express from "express";
 import { type Request, type Response, type Express } from "express";
 import cookieParser from "cookie-parser";
 import { query } from "./db/pool.ts";
+import authRouter from "./routes/auth.routes.ts";
+import { errorHandler } from "./middleware/errorhandler.ts";
 
 const app: Express = express();
 app.use(express.json());
 app.use(cookieParser()); // parses the Cookie header into req.cookies
 
 //for checking database connection
-app.use(cookieParser());
 app.get("/db-check", async (req: Request, res: Response) => {
   try {
     const result = await query("select now() as time");
@@ -23,5 +24,11 @@ app.get("/db-check", async (req: Request, res: Response) => {
 app.get("/", (req: Request, res: Response) => {
   res.send("Hello world");
 });
+
+
+//routes
+app.use("/auth",authRouter);
+app.use(errorHandler) //auth routes
+
 
 export default app;

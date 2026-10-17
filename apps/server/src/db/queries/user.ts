@@ -83,4 +83,17 @@ export async function userSignIn(req: Request, res: Response) {
     .json({ userId, email });
 }
 
-export async function userLogOut(req: Request, res: Response) {}
+export function userLogOut( res: Response) {
+  res
+  .status(204)
+  .clearCookie(SESSION_COOKIE, { path: "/" })
+  .end();
+}
+
+
+
+
+
+
+
+
