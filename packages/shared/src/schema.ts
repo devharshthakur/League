@@ -2,11 +2,15 @@
 
 import * as z from "zod"
 
-export const userInput =z.object({
-    name:z.string().trim().min(4).max(40),
+export const logInInput=z.object({
     email:z.email(),
-    userId:z.uuid(),
-    createdAt:z.string(),
+    password:z.string().trim().min(8).max(25)
+})
+
+export const signUpInput=z.object({
+    name:z.string().trim().min(4).max(20),
+    email:z.email(),
+    password:z.string().trim().min(8).max(25)
 })
 
 export const saveInput =z.object({
@@ -19,7 +23,8 @@ export const resultInput=z.object({
 })
 
 //derived types
-export type UserInput= z.infer<typeof userInput>;
+export type LogInInput= z.infer<typeof logInInput>;
+export type SignUpInput=z.infer<typeof signUpInput>;
 export type SaveInput = z.infer<typeof saveInput>;
 export type ResultInput=z.infer<typeof resultInput>;
 
