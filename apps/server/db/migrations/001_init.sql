@@ -23,19 +23,59 @@ CREATE TYPE modes AS ENUM(
     'sandbox' 
 );
 
+CREATE TYPE save_status AS ENUM(
+    'lobby',
+    'active',
+    'archived'
+);
+
 CREATE TABLE save(
     saveId uuid  PRIMARY KEY DEFAULT gen_random_uuid(),
-    userId uuid NOT NULL,
+    hostUserId uuid NOT NULL,
     number integer NOT NULL,
-    FOREIGN KEY (userId) REFERENCES users(userId), --foreign key of users
-    UNIQUE(userId, number), --a user's saves are numbered #1, #2, ... so the pair must be unique
+    FOREIGN KEY (hostUserId) REFERENCES users(userId), --foreign key of users
+    UNIQUE(hostUserId, number), --a user's saves are numbered #1, #2, ... so the pair must be unique
     name text NOT NULL,
     mode modes NOT NULL,
-    userTeamId uuid NOT NULL,
-    FOREIGN KEY (userTeamId) REFERENCES team(teamId),
+    inviteCode text NOT NULL UNIQUE, --unguessable join code; regenerating it = old code dies
+    status save_status NOT NULL DEFAULT 'lobby', --lobby -> active -> archived
     rngSeed bigint NOT NULL,
     createdAt timestamptz NOT NULL DEFAULT now(),
     currentSeasonId uuid
+);
+
+CREATE TYPE member_status AS ENUM(
+    'active',
+    'removed'
+);
+
+--one row per human member of a save (the host included);
+--created when someone joins, teamId is set later when they pick a team
+CREATE TABLE saveMember(
+    saveMemberId uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    saveId uuid NOT NULL,
+    FOREIGN KEY (saveId) REFERENCES save(saveId),
+    userId uuid NOT NULL,
+    FOREIGN KEY (userId) REFERENCES users(userId),
+    teamId uuid, --NULL until the member picks a team
+    FOREIGN KEY (teamId) REFERENCES team(teamId),
+    UNIQUE(saveId, userId), --a user joins a save at most once
+    UNIQUE(saveId, teamId), --a team is claimed by at most one member per save (NULLs are distinct, so unpicked members don't clash)
+    status member_status NOT NULL DEFAULT 'active',
+    autoSim boolean NOT NULL DEFAULT false, --host automates this member's fixtures until told otherwise
+    joinedAt timestamptz NOT NULL DEFAULT now()
+);
+
+--audit log / activity feed; every host action is appended here
+CREATE TABLE saveEvent(
+    saveEventId uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    saveId uuid NOT NULL,
+    FOREIGN KEY (saveId) REFERENCES save(saveId),
+    actorUserId uuid, --NULL for system-generated events (e.g. season_ended)
+    FOREIGN KEY (actorUserId) REFERENCES users(userId),
+    type text NOT NULL, --member_joined, team_picked, career_started, result_entered, ...
+    payload jsonb NOT NULL DEFAULT '{}'::jsonb,
+    createdAt timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE season(
@@ -120,16 +160,13 @@ CREATE TABLE result(
     homeGoals integer NOT NULL,
     awayGoals integer NOT NULL,
     source result_source NOT NULL,
+    enteredByUserId uuid, --who typed in a user result; NULL for simulated results
+    FOREIGN KEY (enteredByUserId) REFERENCES users(userId),
     createdAt timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE session(
-    sessionId uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    userId uuid NOT NULL, --foreign key
-    FOREIGN KEY (userId) REFERENCES users(userId),
-    expiresAt timestamptz NOT NULL,
-    createdAt timestamptz NOT NULL DEFAULT now()
-);
+-- No session table: sessions are stateless HMAC-signed cookies (see utils/session.ts).
+-- Add DB-backed sessions later only if server-side revocation is ever needed.
 
 
 
