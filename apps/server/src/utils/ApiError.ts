@@ -1,7 +1,7 @@
 export class ApiError extends Error {
   statusCode: number;
   data: any;
-  sucesss: boolean;
+  sucess: boolean;
 
   constructor(
     statusCode: number,
@@ -12,8 +12,8 @@ export class ApiError extends Error {
     super(message);
     this.statusCode = statusCode;
     this.message = message;
-    this.data = null;
-    this.sucesss = false; // if there is an error then the success should be false
+    this.data = error;
+    this.sucess = false; // if there is an error then the success should be false
 
     if (stack) {
       this.stack = stack;
