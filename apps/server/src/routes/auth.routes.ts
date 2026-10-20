@@ -25,8 +25,8 @@ router.post("/signUp",validate(signUpInput),async (req: Request, res: Response) 
 
 router.get("/me", requireAuth, (req: Request, res: Response) => {
   // requireAuth has already verified the cookie and attached the id.
-  const { user } = req as AuthRequest;
+  const {user} =req as AuthRequest;
   res.status(200).json({ userId: user.id });
 });
 
-export default router;
+export default router
