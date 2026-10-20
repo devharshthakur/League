@@ -21,7 +21,7 @@ export function requireAuth(
   }
 
   // Verified: attach the identity so downstream handlers can use req.user.
-  (req as AuthRequest).user = { id: userId };
+  (req as AuthRequest).user = { id: userId }; //stroing the id in user to use it later
 
   next();
 }

@@ -3,6 +3,7 @@ import { userSignIn, userSignUp, userLogOut } from "../db/queries/user.ts";
 import type { Request, Response } from "express";
 import { logInInput,signUpInput } from "@league/shared";
 import { validate } from "../middleware/validate.ts";
+import { requireAuth, type AuthRequest } from "../middleware/auth.ts";
 
 const router: Router = Router();
 
@@ -20,6 +21,12 @@ router.post("/logOut",(_req: Request, res: Response) => {
 
 router.post("/signUp",validate(signUpInput),async (req: Request, res: Response) => {
   await userSignUp(req, res);
+});
+
+router.get("/me", requireAuth, (req: Request, res: Response) => {
+  // requireAuth has already verified the cookie and attached the id.
+  const { user } = req as AuthRequest;
+  res.status(200).json({ userId: user.id });
 });
 
 export default router;
