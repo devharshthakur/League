@@ -35,13 +35,12 @@ async function seedCompetition(
   competitions: CompetitionSeed[],
 ): Promise<QueryResult> {
   return client.query(
-    `INSERT INTO competition(name,avatar,isSystem)
-     SELECT * FROM unnest($1::text[],$2::text[],$3::boolean[])
+    `INSERT INTO competition(name,avatar)
+     SELECT * FROM unnest($1::text[],$2::text[])
      ON CONFLICT(name) DO NOTHING`,
     [
       competitions.map((c) => c.name),
       competitions.map((c) => c.avatar),
-      competitions.map((c) => c.isSystem),
     ],
   );
 }
