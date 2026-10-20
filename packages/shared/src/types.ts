@@ -1,6 +1,7 @@
 //defining types here 
 
-import type { ResultSource, Tiebreaker } from "./constants";
+import type { ResultSource, Tiebreaker,save_status,modes,member_status,JsonValue } from "./constants";
+
 
 export interface User{
 userId:string;
@@ -14,13 +15,34 @@ export interface UserRecord extends User{
 
 export interface Save{
     saveId:string;
-    userId:string //FK
+    hostUserId:string; //FK
+    inviteCode:string;
+    status:save_status;
+    mode:modes;
     number:number;
-    userTeamId:string; //which team has the user selected in that particular save 
     name:string;
-    rngSeed :number;
+    rngSeed:string;
     createdAt:string;
-    currentSeasonId:string;
+    currentSeasonId:string | null;
+}
+
+export interface SaveMember{
+    saveMemberId:string; //PK
+    saveId:string;
+    userId:string;
+    teamId:string | null;
+    autoSim:boolean;
+    status:member_status;
+    joinedAt:string;
+}
+
+export interface SaveEvent{
+    saveEventId:string; //PK
+    saveId:string; //FK
+    actorUserId:string | null;
+    type:string;
+    payload:JsonValue;
+    createdAt:string;
 }
 
 export interface Season{
@@ -35,6 +57,7 @@ export interface SeasonTeam{
     seasonCompetitionId:string; //(FK)
     teamId:string;  //this means this team EXISTS
     attackRating:number; //changed from Team as these rating can change season to season
+    midfieldRating:number;
     defenseRating:number;
 }
 
@@ -46,6 +69,7 @@ export interface Competition{
     name:string;
     avatar:string;
     createdAt:string;
+    ownerId:string | null;
 }
 
 /* this will define how the competiton will function
@@ -58,15 +82,16 @@ export interface SeasonCompetition{
     pointsWin:number;
     pointsLoss:number;
     pointsDraw:number;
-    tiebreaker:Tiebreaker[]//tie breakers rules are different for each league 
+    tiebreakers:Tiebreaker[]//tie breakers rules are different for each league
 }
 
 
 export interface Team{
     teamId:string;
     name:string;
-    //if the team is owned by a user:string
-    //if the team is owned by the system ie not owned by user then null
+    attackRating:number;
+    midfieldRating:number;
+    defenseRating:number;
 }
 
 export interface Fixture{
@@ -75,7 +100,7 @@ export interface Fixture{
     homeTeamId:string;
     awayTeamId:string;
     leg : 1 | 2 | null;
-    matchday:number;
+    matchDay:number;
     createdAt:string;
 }
 
@@ -87,10 +112,11 @@ export interface Result{
     awayGoals:number;
     source:ResultSource;
     createdAt:string;
+    enteredByUserId:string | null;
 }
 
 export interface StandingRow{
-    competitionid:string;  //(FK)
+    competitionId:string;  //(FK)
     position:number;
     teamId:string; //(FK)
     teamName:string;
@@ -103,5 +129,3 @@ export interface StandingRow{
     loss:number;
     draw:number;
 }
-
-
