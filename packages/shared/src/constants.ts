@@ -8,6 +8,23 @@ export type ResultSource = (typeof RESULT_SOURCES)[number]
 export const TIEBREAKERS=['total_goal_difference','goals_scored','head_to_head_points','head_to_head_goal_diff']as const; 
 export type Tiebreaker =(typeof TIEBREAKERS)[number];
 
+export const SAVE_STATUS=['lobby','active','archived']
+export type save_status=(typeof SAVE_STATUS)[number];
+
+export const MODES=['career','sandbox'];
+export type modes=(typeof MODES)[number];
+
+export const MEMBER_STATUS=['active','removed'];
+export type member_status=(typeof MEMBER_STATUS)[number];
+
+export type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
 export const TEAMS_PER_LEAGUE_MIN=2;
 export const TEAMS_PER_LEAGUE_MAX=36;//for champions league as there are 36 teams in champions league 
 
@@ -146,14 +163,13 @@ export const PRESET_TEAM:TeamSeed[]=[
 export type CompetitionSeed={
     name:string,
     avatar:string,
-    isSystem:boolean,
 }
 
 export const PRESET_COMPETITION:CompetitionSeed[]=[
-    {name:"Premier League",avatar:"",isSystem:true},
-    {name:"La Liga",avatar:"",isSystem:true},
-    {name:"Bundesliga",avatar:"",isSystem:true},
-    {name:"Serie A",avatar:"",isSystem:true},
-    {name:"Ligue 1", avatar:"",isSystem:true},
-    {name:"Liga Portugal Betclic", avatar:"",isSystem:true},
+    {name:"Premier League",avatar:""},
+    {name:"La Liga",avatar:""},
+    {name:"Bundesliga",avatar:""},
+    {name:"Serie A",avatar:""},
+    {name:"Ligue 1", avatar:""},
+    {name:"Liga Portugal Betclic", avatar:""},
 ]
