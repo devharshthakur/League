@@ -16,6 +16,7 @@ export default function LogInPage() {
   const [successMessage, setSuccessMessage] = useState("");
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+    e.preventDefault()
     try {
       const response = await fetch("/auth/loginIn", {
         method: "POST",
