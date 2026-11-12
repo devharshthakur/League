@@ -8,7 +8,7 @@ import { requireAuth, type AuthRequest } from "../middleware/auth.ts";
 const router: Router = Router();
 
 router.post(
-  "/signIn",
+  "/logIn",
   validate(logInInput),
   async (req: Request, res: Response) => {
     await userSignIn(req, res);
