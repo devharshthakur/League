@@ -36,7 +36,7 @@ function toPort(value: string): number {
 
 export const config = {
   env: optional("NODE_ENV", "development"),
-  port: toPort(optional("PORT", "3000")),
+  port: toPort(optional("PORT", "8000")),
   databaseUrl: required("DATABASE_URL"),
   sessionSecret: required("SESSION_SECRET"),
 } as const;
