@@ -10,8 +10,8 @@ export default function SignUpPage() {
   const [sucessMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  async function handleSubmit(event:SyntheticEvent) {
-    event.preventDefault()
+  async function handleSubmit(event: SyntheticEvent) {
+    event.preventDefault();
     try {
       const response = await fetch("/api/auth/signUp", {
         //fetching backend to post our data and storing the response
@@ -46,15 +46,33 @@ export default function SignUpPage() {
   return (
     <div>
       <main>
-        <form onSubmit={(e)=>handleSubmit(e)} className="grid grid-row-3 gap-3 text-xl">
+        <form
+          onSubmit={(e) => handleSubmit(e)}
+          className="grid grid-row-3 gap-3 text-xl"
+        >
           <h1>Create Account</h1>
           <h2>Email:</h2>
-          <input value={email} onChange={((e)=>setEmail(e.target.value))} className="border-2" />
+          <input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="border-2"
+          />
           <h2>Username:</h2>
-          <input value={name} onChange={(e)=>setName(e.target.value)}className="border-2"/>
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="border-2"
+          />
           <h2>Password</h2>
-          <input value={password} onChange={(e)=>setPassword(e.target.value)} className="border-2"/>
-          <button type="submit" className="border-2 rounded-md"> Submit</button>
+          <input
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="border-2"
+          />
+          <button type="submit" className="border-2 rounded-md">
+            {" "}
+            Submit
+          </button>
         </form>
       </main>
     </div>
