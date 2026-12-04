@@ -22,6 +22,7 @@ export const resultInput=z.object({
     awayGoals:z.number().int().min(0),
 })
 
+
 //derived types
 export type LogInInput= z.infer<typeof logInInput>;
 export type SignUpInput=z.infer<typeof signUpInput>;
