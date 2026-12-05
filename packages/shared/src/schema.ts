@@ -14,7 +14,8 @@ export const signUpInput=z.object({
 })
 
 export const saveInput =z.object({
-    name:z.string().trim().min(4).max(20)
+    name:z.string().trim().min(4).max(20),
+    competitionId:z.uuid()
 })
 
 export const resultInput=z.object({
