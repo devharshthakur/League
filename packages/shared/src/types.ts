@@ -15,6 +15,7 @@ export interface UserRecord extends User{
 
 export interface Save{
     saveId:string;
+    competitionId:string; //FK
     hostUserId:string; //FK
     inviteCode:string;
     status:save_status;

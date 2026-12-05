@@ -31,6 +31,7 @@ CREATE TYPE save_status AS ENUM(
 
 CREATE TABLE save(
     saveId uuid  PRIMARY KEY DEFAULT gen_random_uuid(),
+    competitionId uuid NOT NULL, -- FK added below; competition is created after save
     hostUserId uuid NOT NULL,
     number integer NOT NULL,
     FOREIGN KEY (hostUserId) REFERENCES users(userId), --foreign key of users
@@ -175,3 +176,9 @@ CREATE TABLE result(
 ALTER TABLE save
 ADD CONSTRAINT save_seasonId_fk
 FOREIGN KEY (currentSeasonId) REFERENCES season(seasonId);
+
+-- save.competitionId points at competition(competitionId), but competition is created after save.
+-- Same pattern: column inline above, FK added here once the target table exists.
+ALTER TABLE save
+ADD CONSTRAINT save_competitionId_fk
+FOREIGN KEY (competitionId) REFERENCES competition(competitionId);
