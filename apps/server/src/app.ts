@@ -25,10 +25,8 @@ app.get("/", (req: Request, res: Response) => {
   res.send("Hello world");
 });
 
-
 //routes
-app.use("/auth",authRouter);
-app.use(errorHandler) //auth routes
-
+app.use("/auth", authRouter);
+app.use(errorHandler); //auth routes
 
 export default app;

@@ -38,10 +38,7 @@ async function seedCompetition(
     `INSERT INTO competition(name,avatar)
      SELECT * FROM unnest($1::text[],$2::text[])
      ON CONFLICT(name) DO NOTHING`,
-    [
-      competitions.map((c) => c.name),
-      competitions.map((c) => c.avatar),
-    ],
+    [competitions.map((c) => c.name), competitions.map((c) => c.avatar)],
   );
 }
 
