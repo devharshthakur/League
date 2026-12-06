@@ -2,7 +2,7 @@ export type FixtureDraft = {
   homeTeamId: string;
   awayTeamId: string;
   matchday: number;
-  leg: 1 | 2
+  leg: 1 | 2;
 };
 
 export function doubleRoundRobin(teamIds: readonly string[]): FixtureDraft[] {
@@ -12,15 +12,14 @@ export function doubleRoundRobin(teamIds: readonly string[]): FixtureDraft[] {
   const pool: (string | null)[] = [...teamIds];
   if (pool.length % 2 === 1) pool.push(null);
 
-  //My proposed solution 
-  for(let i=0;i<pool.length;i++){
-    for(let j=i+1;j<pool.length;j++){
-     if(pool[i]==pool[j]){
-      console.log("Dont do the fixture")
-     }
+  //My proposed solution
+  for (let i = 0; i < pool.length; i++) {
+    for (let j = i + 1; j < pool.length; j++) {
+      if (pool[i] == pool[j]) {
+        console.log("Dont do the fixture");
+      }
     }
   }
-
 
   const size = pool.length; // even
   const rounds = size - 1;
@@ -59,4 +58,4 @@ export function doubleRoundRobin(teamIds: readonly string[]): FixtureDraft[] {
   }
 
   return schedule;
-} 
+}

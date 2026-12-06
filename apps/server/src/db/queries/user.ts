@@ -43,7 +43,11 @@ export async function userSignUp(req: Request, res: Response) {
 
   res
     .status(201)
-    .cookie(SESSION_COOKIE, token, { httpOnly: true, sameSite: "lax", path: "/" })
+    .cookie(SESSION_COOKIE, token, {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+    })
     .json({ userId, name, email });
 }
 
@@ -69,7 +73,10 @@ export async function userSignIn(req: Request, res: Response) {
   }
 
   //returned keys are lowercase (postgres folds unquoted camelCase)
-  const isValid: boolean = await HashedPasswordCheck(user.passwordhash, password); //checking if the password is correct or not
+  const isValid: boolean = await HashedPasswordCheck(
+    user.passwordhash,
+    password,
+  ); //checking if the password is correct or not
   if (!isValid) {
     throw new ApiError(401, "Password is Incorrect");
   }
@@ -79,21 +86,14 @@ export async function userSignIn(req: Request, res: Response) {
 
   res
     .status(200)
-    .cookie(SESSION_COOKIE, token, { httpOnly: true, sameSite: "lax", path: "/" })
+    .cookie(SESSION_COOKIE, token, {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+    })
     .json({ userId, email });
 }
 
-export function userLogOut( res: Response) {
-  res
-  .status(204)
-  .clearCookie(SESSION_COOKIE, { path: "/" })
-  .end();
+export function userLogOut(res: Response) {
+  res.status(204).clearCookie(SESSION_COOKIE, { path: "/" }).end();
 }
-
-
-
-
-
-
-
-
