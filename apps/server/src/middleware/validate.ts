@@ -1,5 +1,5 @@
-import type { Response,Request, NextFunction } from "express";
-import type {ZodType} from "zod";
+import type { Response, Request, NextFunction } from "express";
+import type { ZodType } from "zod";
 import { ApiError } from "../utils/ApiError.ts";
 
 export function validate(schema: ZodType) {
@@ -11,11 +11,12 @@ export function validate(schema: ZodType) {
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
-      return next(new ApiError(400, "Invalid request body", result.error.issues));
+      return next(
+        new ApiError(400, "Invalid request body", result.error.issues),
+      );
     }
 
     req.body = result.data;
     next();
   };
 }
-
