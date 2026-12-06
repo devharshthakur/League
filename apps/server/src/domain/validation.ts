@@ -27,6 +27,7 @@ export type Validation_code =
   | "DUPLICATE"
   | "INVALID_TEAM"
   |"OPERATION_NOT_ALLOWED"
+  |"INVALID_TRANSITION"
 
   export type SaveOperations=
   |"join"
@@ -259,3 +260,24 @@ function assertOperationAllowed(status:save_status,operation:SaveOperations):voi
       throw new ValidationError("OPERATION_NOT_ALLOWED",`Cannot ${operation} while the save is ${status}`)
    }
 }
+
+
+
+const ALLOWED_TRANSITIONS: Record<save_status, readonly save_status[]> = {
+  lobby: ["active", "archived"],
+  active: ["archived"],
+  archived: [],
+};
+
+export function assertStatusTransition(
+  from: save_status,
+  to: save_status,
+): void {
+  if (!ALLOWED_TRANSITIONS[from]?.includes(to)) {
+    throw new ValidationError(
+      "INVALID_TRANSITION",
+      `Cannot move a save from "${from}" to "${to}"`,
+    );
+  }
+}
+
