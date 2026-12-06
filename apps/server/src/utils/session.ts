@@ -14,7 +14,7 @@ export function sign(payload: string): string {
 export function createSession(userId: string): string {
   const expiresAt = Date.now() + SESSION_TTL_MS;
   const payload = `${userId}.${expiresAt}`; //this makes the round trip to the browser and server
-  return `${payload}.${sign(payload)}`; //token 
+  return `${payload}.${sign(payload)}`; //token
 }
 
 export function verifySession(token: string | undefined): string | null {
