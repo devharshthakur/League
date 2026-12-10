@@ -17,6 +17,13 @@ export type modes=(typeof MODES)[number];
 export const MEMBER_STATUS=['active','removed'];
 export type member_status=(typeof MEMBER_STATUS)[number];
 
+export const INVITE_CODE_LENGTH:number=8;
+export const INVITE_CODE_ALPHABET="abcdefghjkmnpqrstuvwxyz23456789";
+
+export const alphabet =new Set(INVITE_CODE_ALPHABET);
+
+
+
 export type JsonValue =
   | string
   | number
