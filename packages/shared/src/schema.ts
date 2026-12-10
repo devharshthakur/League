@@ -1,6 +1,7 @@
 //this is used as a paraser when a user enters an input to check if it is right format or not 
 
 import * as z from "zod"
+import { INVITE_CODE_ALPHABET,INVITE_CODE_LENGTH,alphabet } from "./constants"
 
 export const logInInput=z.object({
     email:z.email(),
@@ -22,6 +23,18 @@ export const resultInput=z.object({
     homeGoals:z.number().int().min(0),
     awayGoals:z.number().int().min(0),
 })
+
+export const inviteCode=z
+.string()
+.trim()
+.toLowerCase()
+.length(INVITE_CODE_LENGTH)
+.refine((code)=>[...code].every((ch)=>alphabet.has(ch)),{
+    message:"Invite code contains a character outside the allowed alphabet",
+})
+
+export const joinSaveInput=z.object({inviteCode})
+
 
 
 //derived types
