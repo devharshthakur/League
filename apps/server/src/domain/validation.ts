@@ -1,16 +1,6 @@
-import { TEAMS_PER_LEAGUE_MAX, type Fixture, type Result, type Tiebreaker } from "@league/shared";
+import { TEAMS_PER_LEAGUE_MAX, type Fixture, type Tiebreaker } from "@league/shared";
 import { TEAMS_PER_LEAGUE_MIN } from "@league/shared";
-import console, { error } from "node:console";
-import {
-  SAVE_STATUS,
-  MEMBER_STATUS,
-  TIEBREAKERS,
-  RESULT_SOURCES,
-} from "@league/shared";
 import { type save_status, type member_status } from "@league/shared";
-import type { locales } from "zod/v4/core";
-import { cs } from "zod/locales";
-import type { Scalars } from "zod/v3";
 
 //TYPES
 export type Validation_code =
@@ -34,7 +24,9 @@ export type Validation_code =
   |"NOT_IN_SEASON"
   |"INVALID_ENTERER"
   |"INACTIVE_USER"
-  |"DONT_MATCH"
+  |"ENTERER_MISMATCH"
+  |"NOT_IN_LOBBY"
+  |"TEAM_ALREADY_CLAIMED"
 
 export type SaveOperations=
   |"join"
@@ -44,7 +36,7 @@ export type SaveOperations=
   |"forceSim"
   |"removeMember";
 //an error class for the validation as we cant use ApiError here as this is domain
-export type MemeberSnapShot= {
+export type MemberSnapshot= {
   userId: string;
   status: member_status;
   teamId: string | null; //the team that the member has chosen
@@ -53,7 +45,7 @@ export type MemeberSnapShot= {
 export type CanJoinInput = {
   save_status: save_status;
   userId: string; //the person who wants to join
-  members: readonly MemeberSnapShot[]; //People who are already in the save
+  members: readonly MemberSnapshot[]; //People who are already in the save
   roster: readonly string[]; //the roster of the save
 };
 
@@ -61,14 +53,14 @@ export type TeamClaimInput = {
   saveStatus: save_status;
   userId: string;
   teamId: string; //not an array because the user will pick only one team
-  members: readonly MemeberSnapShot[];
+  members: readonly MemberSnapshot[];
   roster: readonly string[]; //roster for that particular save
 };
 
 export type CanStartInput = {
-  saveSatus: save_status;
+  saveStatus: save_status;
   hostUserId: string;
-  members: readonly MemeberSnapShot[];
+  members: readonly MemberSnapshot[];
   roster: readonly string[];
 };
 
@@ -86,13 +78,13 @@ export type RatingsInput={
   midfieldRat:number;
 }
 
-export type FixtureSnapShot= Pick<Fixture,"fixtureId" | "seasonCompetitionId">
+export type FixtureSnapshot= Pick<Fixture,"fixtureId" | "seasonCompetitionId">
 
 export type ResultDraft =|{
   source:"user";
   homeGoals:number;
   awayGoals:number;
-  enterdByUserId:string;
+  enteredByUserId:string;
 }|
 {
   source:"simulated";
@@ -103,72 +95,72 @@ export type ResultDraft =|{
 
 export type ResultEntryInput={
  saveStatus:save_status;
- fixture:FixtureSnapShot;
+ fixture:FixtureSnapshot;
  currentCompetitionIds: readonly string[];
 existingResult:{fixtureId:string}|null;
 result:ResultDraft;
-enterer:MemeberSnapShot|null ; 
+enterer:MemberSnapshot|null ; 
 }
 
 
 //CLASSES
 export class ValidationError extends Error {
-  readonly code: Validation_code; //reason shouldnt change after it is thrown
+  readonly code: Validation_code; //reason shouldn't change after it is thrown
 
   constructor(code: Validation_code, message: string) {
     super(message);
-    this.name = "LeagueRuleError";
+    this.name = "ValidationError";
     this.code = code;
   }
 }
 
 //FUNCTIONS
-function validateRosterSize(teamIds: readonly string[]): void {
+export function validateRosterSize(teamIds: readonly string[]): void {
   if (teamIds.length > TEAMS_PER_LEAGUE_MAX) {
     throw new ValidationError(
       "LEAGUE_FULL",
-      "league size is full cannot exceed more than 36 teams",
+      `League is full: cannot exceed ${TEAMS_PER_LEAGUE_MAX} teams`,
     );
   }
 
   if (teamIds.length < TEAMS_PER_LEAGUE_MIN) {
     throw new ValidationError(
       "LEAGUE_TOO_SMALL",
-      "league size is too small atleast 2 needed",
+      `League needs at least ${TEAMS_PER_LEAGUE_MIN} teams`,
     );
   }
 }
 
-function validateLobbyCapacity(
-  members: readonly MemeberSnapShot[],
+export function validateLobbyCapacity(
+  members: readonly MemberSnapshot[],
   rosterSize: number,
 ) {
   let activeMembers: number = 0;
   for (let i = 0; i < members.length; i++) {
     if (members[i]?.status == "active") {
-      activeMembers++; //increasing the count of active memebers
+      activeMembers++; //increasing the count of active members
     }
 
     if (activeMembers > rosterSize) {
       throw new ValidationError(
         "LOBBY_SIZE_EXCEEDED",
-        "Lobby size is exceeded no of members cannot exceed roster size",
+        "Lobby size exceeded: members cannot exceed roster size",
       );
     }
   }
   if (activeMembers < 1) {
     throw new ValidationError(
       "EMPTY_LOBBY",
-      "Empty lobby there should be atleast 1 active member",
+      "Empty lobby there should be at least 1 active member",
     );
   }
 }
 
-function validateCanJoin(Ci: CanJoinInput) {
+export function validateCanJoin(Ci: CanJoinInput) {
   if (Ci.save_status == "archived"||Ci.save_status=="active") {
     throw new ValidationError(
       "LOBBY_INACTIVE",
-      "lobby is archived Or active",
+      "Lobby is archived or active",
     );
   }
   let activeMembers: number = 0;
@@ -194,61 +186,60 @@ function validateCanJoin(Ci: CanJoinInput) {
   //todo remove members teams count as claimed and never becomes free logic not written yet
 }
 
-function validationTeamClaim(Ti: TeamClaimInput) {
+export function validateTeamClaim(Ti: TeamClaimInput) {
   //checking if the save status is lobby and not archived
-  if (Ti.saveStatus == "archived") {
+  if (Ti.saveStatus !="lobby") {
     throw new ValidationError(
       "LOBBY_INACTIVE",
-      "Lobby is inactive it has been archived/closed",
+      `Cannot pick a team while the save is ${Ti.saveStatus}`,
     );
   }
-  for (let i = 0; i < Ti.members.length; i++) {
-    if (Ti.members[i]?.status != "active") {
-      throw new ValidationError("LOBBY_INACTIVE", "Lobby is inactive");
-    }
+
+  const claimant=Ti.members.find((m)=>m.userId==Ti.userId) //find the user id in members
+  if(!claimant){
+    throw new ValidationError("NOT_IN_LOBBY","User is not a member of this save")
   }
 
-  //checking if the team that the user wants is in the roster or not
-  for (let i = 0; i < Ti.roster.length; i++) {
-    let teamInRoster: number = 0 | 1; //0 if team is not in roster  & 1 if the team is in the roster
-    if (Ti.teamId == Ti.roster[i]) {
-      teamInRoster++;
-      //checking if the team is already selceted by another member
-      for (let j = 0; j < Ti.members.length; i++) {
-        if (Ti.teamId == Ti.members[i]?.teamId) {
-          throw new ValidationError(
-            "ROSTER_PICK_FULL",
-            "Roster pick is full the team you have chosen is already assigned to another member",
-          );
-        }
-      }
-    }
-    if (teamInRoster == 0) {
-      throw new ValidationError(
-        "ROSTER_ABSENT",
-        "roster is absent the team you have slected is not present in the roster",
-      );
-    }
+  if(claimant.status!="active"){
+    throw new ValidationError("LOBBY_INACTIVE","Removed members cannot pick a team");
+  }
+  if(!Ti.roster.includes(Ti.teamId)){
+    throw new ValidationError("ROSTER_ABSENT","Selected Team is not in this roster");
+  }
+  const owner=Ti.members.find((m)=>m.status==="active" && m.teamId==Ti.teamId && m.userId!==Ti.userId)
+  if(owner){
+    throw new ValidationError("TEAM_ALREADY_CLAIMED","The team is already assigned to another member");
+  }
+
+  if(claimant.teamId!==null){
+    throw new ValidationError(
+      "OPERATION_NOT_ALLOWED",
+      "A team has already been picked and cannot be changed"
+    )
   }
 
   //v1 does not allow changes
 }
 
-function validateCanStart(Cs: CanStartInput) {
- //storing the roster team ids in an set so that i can compare them to the member teamId
+export function validateCanStart(Cs: CanStartInput) {
+ //storing the roster team ids in a set so that i can compare them to the member teamId
   const validTeamsIds = new Set(Cs.roster);
-  if (Cs.saveSatus == "active"){
+  if (Cs.saveStatus == "active"){
     throw new ValidationError(
       "SAVE_NOT_LOBBY",
-      "Save status is not lobby it is active",
+      "Save status is not lobby; it is active",
     );
   }
 
-  if (Cs.saveSatus == "archived") {
+  if (Cs.saveStatus == "archived") {
     throw new ValidationError(
       "SAVE_ARCHIVED",
-      "save starus is not lobby it is archived",
+      "Save status is not lobby; it is archived",
     );
+  }
+
+  if(!Cs.members.some((m)=>m.userId==Cs.hostUserId && m.status =="active")){
+    throw new ValidationError("LOBBY_INACTIVE","Host is not an active member of this save")
   }
 
   let activeMembers: number = 0;
@@ -265,33 +256,33 @@ function validateCanStart(Cs: CanStartInput) {
     if (Cs.members[i]?.status == "active") {
       activeMembers++;
     }
-    //if the player is active and has not selceted a team yet
+    //if the player is active and has not selected a team yet
     if (Cs.members[i]?.teamId == null && Cs.members[i]?.status == "active") {
       throw new ValidationError(
         "MEMBER_WITHOUT_TEAM",
-        "There is a member in this lobby who is without team",
+        "There is a member in this lobby who is without a team",
       );
     }
     for (let j = i + 1; j < Cs.members.length ; j++) {
       if (Cs.members[i]?.teamId == Cs.members[j]?.teamId && Cs.members[j]?.status=="active"&& Cs.members[i]?.status=="active") {
         throw new ValidationError(
           "DUPLICATE",
-          `${Cs.members[i]?.userId}  &  ${Cs.members[j]?.userId} have chosen the same team(duplicate) it isn not allowed`,
+          `${Cs.members[i]?.userId}  &  ${Cs.members[j]?.userId} have chosen the same team (duplicate); this is not allowed`,
         );
       }
     }
     if ( Cs.members[i]?.status=="active"&&!validTeamsIds.has(Cs.members[i]!.teamId! )) {
       throw new ValidationError(
         "INVALID_TEAM",
-        "member team is not valid and doesnt exist in the current roster",
+        "member team is not valid and doesn't exist in the current roster",
       );
     }
   }
 
-  if (activeMembers < 1) {
+  if (activeMembers < TEAMS_PER_LEAGUE_MIN) {
     throw new ValidationError(
       "LOBBY_INACTIVE",
-      "Lobby is inactive as there is no active member",
+      `A league needs at least ${TEAMS_PER_LEAGUE_MIN} active members`,
     );
   }
 }
@@ -301,7 +292,7 @@ const ALLOWED_OPERATIONS:Record<save_status,readonly SaveOperations[]>={
    active:["enterResult","automate","forceSim","removeMember"],
    archived:[],
 }
-function assertOperationAllowed(status:save_status,operation:SaveOperations):void{
+export function assertOperationAllowed(status:save_status,operation:SaveOperations):void{
    if(!ALLOWED_OPERATIONS[status]?.includes(operation)){
       throw new ValidationError("OPERATION_NOT_ALLOWED",`Cannot ${operation} while the save is ${status}`)
    }
@@ -327,43 +318,49 @@ export function assertStatusTransition(
   }
 }
 
-function validateSeasonConfig(Cf:Config,){
+export function validateSeasonConfig(Cf:Config,){
   if(Cf.pointsWin<Cf.pointsDraw || Cf.pointsWin<Cf.pointsLoss){
     throw new ValidationError("WRONG_CONFIG","Wrong config pointsWin cannot be less than pointsDraw or pointsLoss")
   }
-  if(Cf.tiebreakers?.length<0){
-    throw new ValidationError("WRONG_CONFIG","Wrong config Tiebreakers rules cannot be empty");
+  if(Cf.tiebreakers.length===0){
+    throw new ValidationError("WRONG_CONFIG","Wrong config tiebreaker rules cannot be empty");
   }
 
   if(Cf.SeasonNumber<1){
-    throw new ValidationError("WRONG_CONFIG","Wrong Config season number cannot < 1")
+    throw new ValidationError("WRONG_CONFIG","Wrong config season number cannot be less than 1")
   }
 }
 
-
-function validateRating(Rt:RatingsInput){
-  if(Rt.attackRat<0 || Rt.attackRat>100){
-    throw new ValidationError("WRONG_CONFIG","Wrong attack ratings config");;
+export function validateRating(Rt:RatingsInput){
+const valid=(v:number)=>Number.isInteger(v) && v>=0 && v<=100
+  if (!valid(Rt.attackRat)) {
+    throw new ValidationError("WRONG_CONFIG", "Wrong attack rating: expected integer 0–100");
+  }
+  if (!valid(Rt.defenseRat)) {
+    throw new ValidationError("WRONG_CONFIG", "Wrong defense rating: expected integer 0–100");
+  }
+  if (!valid(Rt.midfieldRat)) {
+    throw new ValidationError("WRONG_CONFIG", "Wrong midfield rating: expected integer 0–100");
   }
 
-  if(Rt.defenseRat<0 || Rt.defenseRat>100){
-    throw new ValidationError("WRONG_CONFIG","Wrong defense ratings config");
-  }
-
-  if(Rt.midfieldRat<0 || Rt.midfieldRat>100){
-    throw new ValidationError("WRONG_CONFIG","Wrong midfield ratings config");
-  }
+  
 }
 
 
-function validateResultEntry(Re:ResultEntryInput){
+export function validateResultEntry(Re:ResultEntryInput){
 if (Re.saveStatus!="active"){
-  throw new ValidationError("LOBBY_INACTIVE","Lobby is inactive");
-}
-if(Re.result.awayGoals<0 || Re.result.homeGoals<0){
-  throw new ValidationError("WRONG_CONFIG","Wrong config check goals entry goals should be >=0");
+  throw new ValidationError("LOBBY_INACTIVE","Results can only be entered while the save is active");
 }
 
+
+if(
+  !Number.isInteger(Re.result.homeGoals)|| //to avoid NAN/fraction issue 
+  !Number.isInteger(Re.result.awayGoals)||
+  Re.result.homeGoals<0 ||
+  Re.result.awayGoals<0
+){
+  throw new ValidationError("WRONG_CONFIG","The goals config is wrong")
+}
 const currentCompetitionIds:readonly string[] = Re.currentCompetitionIds
 
 const validSeasonId=currentCompetitionIds.includes(Re.fixture.seasonCompetitionId)
@@ -376,34 +373,23 @@ if(Re.existingResult!=null){
   throw new ValidationError('RESULT_ALREADY_EXISTS',"Result of this fixture already exists");
 }
 
-// if(Re.result.source=="user" && Re.enterer==null){
-//   throw new ValidationError("INVALID_ENTERER","Enterer is invalid and doesnt exist on this save")
-// }
-
-// if(Re.result.source=="user" && Re.enterer!=null && Re.enterer.status!="active"){
-//   throw new ValidationError("INACTIVE_USER","The user who entered the result is Inactive");
-// }
-
-// if(Re.result.source=="user" && Re.enterer!=null && Re.enterer.status=="active"){
-//   if(Re.result.enterdByUserId!=Re.enterer.userId){
-//     throw new ValidationError("")
-//   }
 
 if(Re.result.source=="user"){
 
   if(Re.enterer==null){
-    throw new ValidationError("INVALID_ENTERER","Enterer is invalid and doesnt exist on this save");
+    throw new ValidationError("INVALID_ENTERER","Enterer is invalid and doesn't exist on this save");
   }
 
   if(Re.enterer!=null && Re.enterer.status!="active"){
-    throw new ValidationError("INACTIVE_USER","The user who entered the result is Inactive")
+    throw new ValidationError("INACTIVE_USER","The user who entered the result is inactive")
   }
 
-  if(Re.result.enterdByUserId!=Re.enterer.userId){
-    throw new ValidationError("DONT_MATCH","The enterer user id and the enterdByuserId doesnt match")
+  if(Re.result.enteredByUserId!=Re.enterer.userId){
+    throw new ValidationError("ENTERER_MISMATCH","The enterer user id and the enteredByUserId don't match")
   }
 }
 }
+
 
 
 
