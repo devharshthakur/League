@@ -30,8 +30,13 @@ export type Validation_code =
   |"OPERATION_NOT_ALLOWED"
   |"INVALID_TRANSITION"
   |"WRONG_CONFIG"
+  |"RESULT_ALREADY_EXISTS"
+  |"NOT_IN_SEASON"
+  |"INVALID_ENTERER"
+  |"INACTIVE_USER"
+  |"DONT_MATCH"
 
-  export type SaveOperations=
+export type SaveOperations=
   |"join"
   |"pickTeam"
   |"enterResult"
@@ -81,17 +86,28 @@ export type RatingsInput={
   midfieldRat:number;
 }
 
-export type FixtureSnapShot={
-  fixtureId:string;
-  seasonCompetiotionId:string;
+export type FixtureSnapShot= Pick<Fixture,"fixtureId" | "seasonCompetitionId">
+
+export type ResultDraft =|{
+  source:"user";
+  homeGoals:number;
+  awayGoals:number;
+  enterdByUserId:string;
+}|
+{
+  source:"simulated";
+  homeGoals:number;
+  awayGoals:number;
+  enteredByUserId:null;
 }
 
 export type ResultEntryInput={
  saveStatus:save_status;
  fixture:FixtureSnapShot;
  currentCompetitionIds: readonly string[];
-
-
+existingResult:{fixtureId:string}|null;
+result:ResultDraft;
+enterer:MemeberSnapShot|null ; 
 }
 
 
@@ -341,5 +357,54 @@ function validateRating(Rt:RatingsInput){
 
 
 function validateResultEntry(Re:ResultEntryInput){
-
+if (Re.saveStatus!="active"){
+  throw new ValidationError("LOBBY_INACTIVE","Lobby is inactive");
 }
+if(Re.result.awayGoals<0 || Re.result.homeGoals<0){
+  throw new ValidationError("WRONG_CONFIG","Wrong config check goals entry goals should be >=0");
+}
+
+const currentCompetitionIds:readonly string[] = Re.currentCompetitionIds
+
+const validSeasonId=currentCompetitionIds.includes(Re.fixture.seasonCompetitionId)
+
+if(!validSeasonId){
+  throw new ValidationError("NOT_IN_SEASON","Current Competition is not in current season")
+}
+
+if(Re.existingResult!=null){
+  throw new ValidationError('RESULT_ALREADY_EXISTS',"Result of this fixture already exists");
+}
+
+// if(Re.result.source=="user" && Re.enterer==null){
+//   throw new ValidationError("INVALID_ENTERER","Enterer is invalid and doesnt exist on this save")
+// }
+
+// if(Re.result.source=="user" && Re.enterer!=null && Re.enterer.status!="active"){
+//   throw new ValidationError("INACTIVE_USER","The user who entered the result is Inactive");
+// }
+
+// if(Re.result.source=="user" && Re.enterer!=null && Re.enterer.status=="active"){
+//   if(Re.result.enterdByUserId!=Re.enterer.userId){
+//     throw new ValidationError("")
+//   }
+
+if(Re.result.source=="user"){
+
+  if(Re.enterer==null){
+    throw new ValidationError("INVALID_ENTERER","Enterer is invalid and doesnt exist on this save");
+  }
+
+  if(Re.enterer!=null && Re.enterer.status!="active"){
+    throw new ValidationError("INACTIVE_USER","The user who entered the result is Inactive")
+  }
+
+  if(Re.result.enterdByUserId!=Re.enterer.userId){
+    throw new ValidationError("DONT_MATCH","The enterer user id and the enterdByuserId doesnt match")
+  }
+}
+}
+
+
+
+
