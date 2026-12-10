@@ -1,6 +1,6 @@
-import { TEAMS_PER_LEAGUE_MAX } from "@league/shared";
+import { TEAMS_PER_LEAGUE_MAX, type Fixture, type Result, type Tiebreaker } from "@league/shared";
 import { TEAMS_PER_LEAGUE_MIN } from "@league/shared";
-import { error } from "node:console";
+import console, { error } from "node:console";
 import {
   SAVE_STATUS,
   MEMBER_STATUS,
@@ -10,6 +10,7 @@ import {
 import { type save_status, type member_status } from "@league/shared";
 import type { locales } from "zod/v4/core";
 import { cs } from "zod/locales";
+import type { Scalars } from "zod/v3";
 
 //TYPES
 export type Validation_code =
@@ -28,6 +29,7 @@ export type Validation_code =
   | "INVALID_TEAM"
   |"OPERATION_NOT_ALLOWED"
   |"INVALID_TRANSITION"
+  |"WRONG_CONFIG"
 
   export type SaveOperations=
   |"join"
@@ -37,7 +39,7 @@ export type Validation_code =
   |"forceSim"
   |"removeMember";
 //an error class for the validation as we cant use ApiError here as this is domain
-export type Lobbymember = {
+export type MemeberSnapShot= {
   userId: string;
   status: member_status;
   teamId: string | null; //the team that the member has chosen
@@ -46,7 +48,7 @@ export type Lobbymember = {
 export type CanJoinInput = {
   save_status: save_status;
   userId: string; //the person who wants to join
-  members: readonly Lobbymember[]; //People who are already in the save
+  members: readonly MemeberSnapShot[]; //People who are already in the save
   roster: readonly string[]; //the roster of the save
 };
 
@@ -54,16 +56,44 @@ export type TeamClaimInput = {
   saveStatus: save_status;
   userId: string;
   teamId: string; //not an array because the user will pick only one team
-  members: readonly Lobbymember[];
+  members: readonly MemeberSnapShot[];
   roster: readonly string[]; //roster for that particular save
 };
 
 export type CanStartInput = {
   saveSatus: save_status;
   hostUserId: string;
-  members: readonly Lobbymember[];
+  members: readonly MemeberSnapShot[];
   roster: readonly string[];
 };
+
+export type Config={
+  pointsWin:number;
+  pointsLoss:number;
+  pointsDraw:number;
+  SeasonNumber:number;
+  tiebreakers: readonly Tiebreaker[];
+}
+
+export type RatingsInput={
+  attackRat:number;
+  defenseRat:number;
+  midfieldRat:number;
+}
+
+export type FixtureSnapShot={
+  fixtureId:string;
+  seasonCompetiotionId:string;
+}
+
+export type ResultEntryInput={
+ saveStatus:save_status;
+ fixture:FixtureSnapShot;
+ currentCompetitionIds: readonly string[];
+
+
+}
+
 
 //CLASSES
 export class ValidationError extends Error {
@@ -94,7 +124,7 @@ function validateRosterSize(teamIds: readonly string[]): void {
 }
 
 function validateLobbyCapacity(
-  members: readonly Lobbymember[],
+  members: readonly MemeberSnapShot[],
   rosterSize: number,
 ) {
   let activeMembers: number = 0;
@@ -281,3 +311,35 @@ export function assertStatusTransition(
   }
 }
 
+function validateSeasonConfig(Cf:Config,){
+  if(Cf.pointsWin<Cf.pointsDraw || Cf.pointsWin<Cf.pointsLoss){
+    throw new ValidationError("WRONG_CONFIG","Wrong config pointsWin cannot be less than pointsDraw or pointsLoss")
+  }
+  if(Cf.tiebreakers?.length<0){
+    throw new ValidationError("WRONG_CONFIG","Wrong config Tiebreakers rules cannot be empty");
+  }
+
+  if(Cf.SeasonNumber<1){
+    throw new ValidationError("WRONG_CONFIG","Wrong Config season number cannot < 1")
+  }
+}
+
+
+function validateRating(Rt:RatingsInput){
+  if(Rt.attackRat<0 || Rt.attackRat>100){
+    throw new ValidationError("WRONG_CONFIG","Wrong attack ratings config");;
+  }
+
+  if(Rt.defenseRat<0 || Rt.defenseRat>100){
+    throw new ValidationError("WRONG_CONFIG","Wrong defense ratings config");
+  }
+
+  if(Rt.midfieldRat<0 || Rt.midfieldRat>100){
+    throw new ValidationError("WRONG_CONFIG","Wrong midfield ratings config");
+  }
+}
+
+
+function validateResultEntry(Re:ResultEntryInput){
+
+}
