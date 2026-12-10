@@ -46,7 +46,7 @@ export type MemberSnapshot = {
   teamId: string | null; //the team that the member has chosen
 };
 
-export type CanJoinInput = {
+export type JoinInput = {
   save_status: save_status;
   userId: string; //the person who wants to join
   members: readonly MemberSnapshot[]; //People who are already in the save
@@ -61,7 +61,7 @@ export type TeamClaimInput = {
   roster: readonly string[]; //roster for that particular save
 };
 
-export type CanStartInput = {
+export type StartInput = {
   saveStatus: save_status;
   hostUserId: string;
   members: readonly MemberSnapshot[];
@@ -163,7 +163,7 @@ export function validateLobbyCapacity(
   }
 }
 
-export function validateCanJoin(Ci: CanJoinInput) {
+export function validateCanJoin(Ci: JoinInput) {
   if (Ci.save_status == "archived" || Ci.save_status == "active") {
     throw new ValidationError("LOBBY_INACTIVE", "Lobby is archived or active");
   }
@@ -240,7 +240,7 @@ export function validateTeamClaim(Ti: TeamClaimInput) {
   //v1 does not allow changes
 }
 
-export function validateCanStart(Cs: CanStartInput) {
+export function validateCanStart(Cs: StartInput) {
   //storing the roster team ids in a set so that i can compare them to the member teamId
   const validTeamsIds = new Set(Cs.roster);
   if (Cs.saveStatus == "active") {
