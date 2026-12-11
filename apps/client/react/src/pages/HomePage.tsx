@@ -21,7 +21,7 @@ export default function HomePage() {
   }
 
   return (
-    <section>
+    <section className="w-full max-w-xl text-center">
       <h1 className="text-2xl font-bold">Todos</h1>
       <p className="mt-1 text-sm text-neutral-400">Add, complete, and remove tasks.</p>
 
@@ -30,7 +30,7 @@ export default function HomePage() {
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           placeholder="What needs doing?"
-          className="flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none placeholder:text-neutral-500 focus:border-neutral-500"
+          className="flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-left text-sm outline-none placeholder:text-neutral-500 focus:border-neutral-500"
         />
         <button
           type="submit"
@@ -52,7 +52,7 @@ export default function HomePage() {
       {todos.length === 0 ? (
         <p className="mt-6 text-sm text-neutral-500">No todos yet.</p>
       ) : (
-        <ul className="mt-6 space-y-2">
+        <ul className="mt-6 space-y-2 text-left">
           {todos.map((todo) => (
             <TodoItem key={todo.id} todo={todo} onToggle={toggleTodo} onRemove={removeTodo} />
           ))}

@@ -10,10 +10,12 @@ function navClass({ isActive }: { isActive: boolean }) {
 
 function Layout() {
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100">
+    <div className="flex min-h-screen flex-col bg-neutral-950 text-neutral-100">
       <header className="border-b border-neutral-800">
         <nav className="mx-auto flex max-w-2xl items-center justify-between px-6 py-4">
-          <span className="text-lg font-bold">League Todos</span>
+          <NavLink to="/" end className="text-lg font-bold">
+            Todos
+          </NavLink>
           <div className="flex gap-1">
             <NavLink to="/" end className={navClass}>
               Todos
@@ -24,7 +26,7 @@ function Layout() {
           </div>
         </nav>
       </header>
-      <main className="mx-auto max-w-2xl px-6 py-12">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 items-center justify-center px-6 py-12">
         <Outlet />
       </main>
     </div>
