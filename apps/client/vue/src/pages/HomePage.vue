@@ -15,25 +15,38 @@
 <template>
   <section>
     <h1 class="text-2xl font-bold">Todos</h1>
-    <p class="mt-1 text-sm text-slate-400">
-      Add, complete, and remove tasks. State is shared with the About page.
-    </p>
+    <p class="mt-1 text-sm text-neutral-400">Add, complete, and remove tasks.</p>
 
     <form class="mt-6 flex gap-2" @submit.prevent="handleSubmit">
       <input
         v-model="draft"
         placeholder="What needs doing?"
-        class="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm outline-none placeholder:text-slate-500 focus:border-slate-500"
+        class="flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none placeholder:text-neutral-500 focus:border-neutral-500"
       />
       <button
         type="submit"
-        class="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+        class="rounded-lg bg-neutral-100 px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-neutral-300"
       >
         Add
       </button>
     </form>
 
-    <p v-if="todos.length === 0" class="mt-6 text-sm text-slate-500">No todos yet.</p>
+    <dl class="mt-6 grid grid-cols-3 gap-3">
+      <div class="rounded-xl border border-neutral-800 bg-neutral-900 p-4">
+        <dt class="text-xs tracking-wide text-neutral-500 uppercase">Total</dt>
+        <dd class="mt-1 text-2xl font-bold">{{ todos.length }}</dd>
+      </div>
+      <div class="rounded-xl border border-neutral-800 bg-neutral-900 p-4">
+        <dt class="text-xs tracking-wide text-neutral-500 uppercase">Done</dt>
+        <dd class="mt-1 text-2xl font-bold">{{ done }}</dd>
+      </div>
+      <div class="rounded-xl border border-neutral-800 bg-neutral-900 p-4">
+        <dt class="text-xs tracking-wide text-neutral-500 uppercase">Remaining</dt>
+        <dd class="mt-1 text-2xl font-bold">{{ remaining }}</dd>
+      </div>
+    </dl>
+
+    <p v-if="todos.length === 0" class="mt-6 text-sm text-neutral-500">No todos yet.</p>
     <ul v-else class="mt-6 space-y-2">
       <TodoItem
         v-for="todo in todos"
@@ -43,7 +56,5 @@
         @remove="removeTodo"
       />
     </ul>
-
-    <p class="mt-6 text-sm text-slate-400">{{ remaining }} remaining · {{ done }} done</p>
   </section>
 </template>

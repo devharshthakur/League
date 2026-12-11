@@ -3,22 +3,22 @@
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-950 text-slate-100">
-    <header class="border-b border-slate-800">
+  <div class="min-h-screen bg-neutral-950 text-neutral-100">
+    <header class="border-b border-neutral-800">
       <nav class="mx-auto flex max-w-2xl items-center justify-between px-6 py-4">
         <span class="text-lg font-bold">League Todos</span>
         <div class="flex gap-1">
           <RouterLink
             to="/"
-            class="rounded-md px-3 py-1.5 text-sm font-medium transition hover:text-white"
-            :class="$route.path === '/' ? 'bg-slate-800 text-white' : 'text-slate-400'"
+            class="rounded-md px-3 py-1.5 text-sm font-medium transition hover:text-neutral-100"
+            :class="$route.path === '/' ? 'bg-neutral-800 text-neutral-100' : 'text-neutral-400'"
           >
             Todos
           </RouterLink>
           <RouterLink
             to="/about"
-            class="rounded-md px-3 py-1.5 text-sm font-medium transition hover:text-white"
-            :class="$route.path === '/about' ? 'bg-slate-800 text-white' : 'text-slate-400'"
+            class="rounded-md px-3 py-1.5 text-sm font-medium transition hover:text-neutral-100"
+            :class="$route.path === '/about' ? 'bg-neutral-800 text-neutral-100' : 'text-neutral-400'"
           >
             About
           </RouterLink>

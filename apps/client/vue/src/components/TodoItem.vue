@@ -6,19 +6,19 @@
 </script>
 
 <template>
-  <li class="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2">
+  <li class="flex items-center gap-3 rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2">
     <input
       type="checkbox"
       :checked="todo.done"
-      class="size-4 accent-emerald-500"
+      class="size-4 accent-neutral-100"
       @change="emit('toggle', todo.id)"
     />
-    <span :class="todo.done ? 'text-slate-500 line-through' : 'text-slate-100'">
+    <span :class="todo.done ? 'text-neutral-500 line-through' : 'text-neutral-100'">
       {{ todo.text }}
     </span>
     <button
       type="button"
-      class="ml-auto text-sm text-slate-500 transition hover:text-red-400"
+      class="ml-auto text-sm text-neutral-500 transition hover:text-neutral-300"
       @click="emit('remove', todo.id)"
     >
       Remove
