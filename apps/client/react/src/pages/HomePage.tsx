@@ -8,6 +8,12 @@ export default function HomePage() {
   const done = todos.filter((todo) => todo.done).length;
   const remaining = todos.length - done;
 
+  const stats = [
+    { label: "Total", value: todos.length },
+    { label: "Done", value: done },
+    { label: "Remaining", value: remaining },
+  ];
+
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     addTodo(draft);
@@ -17,27 +23,34 @@ export default function HomePage() {
   return (
     <section>
       <h1 className="text-2xl font-bold">Todos</h1>
-      <p className="mt-1 text-sm text-slate-400">
-        Add, complete, and remove tasks. State is shared with the About page.
-      </p>
+      <p className="mt-1 text-sm text-neutral-400">Add, complete, and remove tasks.</p>
 
       <form onSubmit={handleSubmit} className="mt-6 flex gap-2">
         <input
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           placeholder="What needs doing?"
-          className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm outline-none placeholder:text-slate-500 focus:border-slate-500"
+          className="flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none placeholder:text-neutral-500 focus:border-neutral-500"
         />
         <button
           type="submit"
-          className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+          className="rounded-lg bg-neutral-100 px-4 py-2 text-sm font-semibold text-neutral-950 transition hover:bg-neutral-300"
         >
           Add
         </button>
       </form>
 
+      <dl className="mt-6 grid grid-cols-3 gap-3">
+        {stats.map((stat) => (
+          <div key={stat.label} className="rounded-xl border border-neutral-800 bg-neutral-900 p-4">
+            <dt className="text-xs tracking-wide text-neutral-500 uppercase">{stat.label}</dt>
+            <dd className="mt-1 text-2xl font-bold">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+
       {todos.length === 0 ? (
-        <p className="mt-6 text-sm text-slate-500">No todos yet.</p>
+        <p className="mt-6 text-sm text-neutral-500">No todos yet.</p>
       ) : (
         <ul className="mt-6 space-y-2">
           {todos.map((todo) => (
@@ -45,10 +58,6 @@ export default function HomePage() {
           ))}
         </ul>
       )}
-
-      <p className="mt-6 text-sm text-slate-400">
-        {remaining} remaining · {done} done
-      </p>
     </section>
   );
 }
