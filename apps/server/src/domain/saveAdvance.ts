@@ -32,7 +32,7 @@ export function isHumanFixture(
   );
 }
 
-export function nextPendingMatchDay(
+export function earliestPendingMatchDay(
   fixtures: readonly AdvanceFixture[],
   humanTeamIds: ReadonlySet<string>,
   resolvedFixtureIds: ReadonlySet<string>,
@@ -56,7 +56,7 @@ export function waitingOn(
   resolvedFixtureIds: ReadonlySet<string>,
 ): AdvanceFixture[] {
   let waiting_on: AdvanceFixture;
-  const minMatchDay = nextPendingMatchDay(
+  const minMatchDay = earliestPendingMatchDay(
     fixtures,
     humanTeamIds,
     resolvedFixtureIds,
@@ -80,3 +80,4 @@ export function waitingOn(
 
   return waiting
 }
+
