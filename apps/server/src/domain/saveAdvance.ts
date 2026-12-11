@@ -9,7 +9,6 @@ export type AdvanceFixture = {
 
 type AdvanceMember = Pick<SaveMember, "teamId" | "status" | "autoSim">;
 
-//adding team ids of human players in the lobby
 export function humanTeamIds(members: readonly AdvanceMember[]): Set<string> {
   const ids = new Set<string>();
   for (let i = 0; i < members.length; i++) {
@@ -26,10 +25,8 @@ export function isHumanFixture(
   fixture: Pick<AdvanceFixture, "homeTeamId" | "awayTeamId">,
   humanTeamIds: ReadonlySet<string>,
 ): boolean {
-  //as fictuer is a pick parameter it accepts a object of {homeTeamId,awayteamId}
-  return (
-    humanTeamIds.has(fixture.homeTeamId) || humanTeamIds.has(fixture.awayTeamId)
-  );
+
+  return humanTeamIds.has(fixture.homeTeamId) || humanTeamIds.has(fixture.awayTeamId);
 }
 
 export function nextPendingMatchDay(
@@ -56,27 +53,23 @@ export function waitingOn(
   resolvedFixtureIds: ReadonlySet<string>,
 ): AdvanceFixture[] {
   let waiting_on: AdvanceFixture;
-  const minMatchDay = nextPendingMatchDay(
-    fixtures,
-    humanTeamIds,
-    resolvedFixtureIds,
-  );
+  const minMatchDay = nextPendingMatchDay(fixtures, humanTeamIds, resolvedFixtureIds);
 
   if (minMatchDay == null) {
     return [];
   }
 
-  const waiting:AdvanceFixture[]=[];
+  const waiting: AdvanceFixture[] = [];
 
-  for(const fixture of fixtures){
-    if(fixture.matchDay!==minMatchDay) continue
-    if(resolvedFixtureIds.has(fixture.fixtureId))continue
-    let homeTeamId=fixture.homeTeamId;
-    let awayTeamId=fixture.awayTeamId;
-    if(!isHumanFixture({homeTeamId,awayTeamId},humanTeamIds))continue
+  for (const fixture of fixtures) {
+    if (fixture.matchDay !== minMatchDay) continue;
+    if (resolvedFixtureIds.has(fixture.fixtureId)) continue;
+    let homeTeamId = fixture.homeTeamId;
+    let awayTeamId = fixture.awayTeamId;
+    if (!isHumanFixture({ homeTeamId, awayTeamId }, humanTeamIds)) continue;
 
     waiting.push(fixture);
   }
 
-  return waiting
+  return waiting;
 }
