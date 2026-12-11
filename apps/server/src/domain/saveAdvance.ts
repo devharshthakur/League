@@ -1,4 +1,4 @@
-import type { Fixture, SaveMember } from "@league/shared";
+import type { SaveMember } from "@league/shared";
 
 export type AdvanceFixture = {
   fixtureId: string;
@@ -55,7 +55,6 @@ export function waitingOn(
   humanTeamIds: ReadonlySet<string>,
   resolvedFixtureIds: ReadonlySet<string>,
 ): AdvanceFixture[] {
-  let waiting_on: AdvanceFixture;
   const minMatchDay = earliestPendingMatchDay(
     fixtures,
     humanTeamIds,
@@ -66,18 +65,43 @@ export function waitingOn(
     return [];
   }
 
-  const waiting:AdvanceFixture[]=[];
+  const waiting: AdvanceFixture[] = [];
 
-  for(const fixture of fixtures){
-    if(fixture.matchDay!==minMatchDay) continue
-    if(resolvedFixtureIds.has(fixture.fixtureId))continue
-    let homeTeamId=fixture.homeTeamId;
-    let awayTeamId=fixture.awayTeamId;
-    if(!isHumanFixture({homeTeamId,awayTeamId},humanTeamIds))continue
+  for (const fixture of fixtures) {
+    if (fixture.matchDay !== minMatchDay) continue;
+    if (resolvedFixtureIds.has(fixture.fixtureId)) continue;
+    const homeTeamId = fixture.homeTeamId;
+    const awayTeamId = fixture.awayTeamId;
+    if (!isHumanFixture({ homeTeamId, awayTeamId }, humanTeamIds)) continue;
 
     waiting.push(fixture);
   }
 
-  return waiting
+  return waiting;
 }
 
+export function fixturesReadyToSimulate(
+  fixtures: AdvanceFixture[],
+  humanTeamIds: ReadonlySet<string>,
+  resolvedFixtureIds: ReadonlySet<string>,
+):AdvanceFixture[] {
+   const MinMatchDay:number|null= earliestPendingMatchDay(fixtures,humanTeamIds,resolvedFixtureIds)
+
+   const unResolvedFixtures:AdvanceFixture[]=[]
+   if(MinMatchDay==null){
+    for(const fixture of fixtures){
+        if(resolvedFixtureIds.has(fixture.fixtureId))continue;
+        unResolvedFixtures.push(fixture)
+    }
+   }
+
+   //if the MinMatchDay is not null that means
+   for(const fixture of fixtures){
+    if(MinMatchDay==null) continue; //this condition is already handles it is for the next condition as the MinMatchDay can be null in this function scope
+    if(fixture.matchDay>=MinMatchDay) continue 
+    if(resolvedFixtureIds.has(fixture.fixtureId))continue;
+    unResolvedFixtures.push(fixture);
+   }
+
+   return unResolvedFixtures;
+}
