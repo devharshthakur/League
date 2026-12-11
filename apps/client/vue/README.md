@@ -50,14 +50,14 @@ pnpm dev
 
 ```text
 src/
-  assets/        Imported assets (images, fonts)
-  components/    Reusable UI
-  composables/   Shared state and logic
-  css/           Tailwind entry
-  pages/         Route pages
-  routes/        Route definitions
-  App.vue        Layout and router outlet
-  main.ts        App entry
+├── App.vue        Layout and router outlet
+├── assets/        Imported assets (images, fonts)
+├── components/    Reusable UI
+├── composables/   Shared state and logic
+├── css/           Tailwind entry
+├── main.ts        App entry
+├── pages/         Route pages
+└── routes/        Route definitions
 ```
 
 ## Routing

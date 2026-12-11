@@ -50,14 +50,14 @@ pnpm dev
 
 ```text
 src/
-  assets/       Imported assets (images, fonts)
-  components/   Reusable UI
-  css/          Tailwind entry
-  hooks/        React hooks
-  pages/        Route pages
-  store/        Shared todo state
-  main.tsx      App entry
-  routes/       Route definitions
+├── assets/       Imported assets (images, fonts)
+├── components/   Reusable UI
+├── css/          Tailwind entry
+├── hooks/        React hooks
+├── main.tsx      App entry
+├── pages/        Route pages
+├── routes/       Route definitions
+└── store/        Shared todo state
 ```
 
 ## Routing
