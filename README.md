@@ -1,7 +1,5 @@
 # Football League Simulator
 
-
-
 ```
 League/
 ├─ package.json                       # root scripts (dev, test, migrate, db:up)
