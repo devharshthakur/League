@@ -1,10 +1,13 @@
-import { useContext } from "react";
-import { TodoContext } from "#store/todo-context.ts";
+import { useShallow } from "zustand/react/shallow";
+import { useTodoStore } from "#store/todo-store.ts";
 
 export function useTodos() {
-  const context = useContext(TodoContext);
-  if (!context) {
-    throw new Error("useTodos must be used within TodoProvider");
-  }
-  return context;
+  return useTodoStore(
+    useShallow((state) => ({
+      todos: state.todos,
+      addTodo: state.addTodo,
+      toggleTodo: state.toggleTodo,
+      removeTodo: state.removeTodo,
+    })),
+  );
 }
