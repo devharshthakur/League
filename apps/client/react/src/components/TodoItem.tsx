@@ -1,4 +1,4 @@
-import type { Todo } from "#store/todo-context.ts";
+import type { Todo } from "#store/todo-store.ts";
 
 type TodoItemProps = {
   todo: Todo;
