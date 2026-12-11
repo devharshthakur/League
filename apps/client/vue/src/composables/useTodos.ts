@@ -1,32 +1,18 @@
-import { computed, reactive } from "vue";
+import { storeToRefs } from "pinia";
+import { useTodoStore } from "#store/todoStore.ts";
 
-export type Todo = {
-  id: string;
-  text: string;
-  done: boolean;
-};
-
-const todos = reactive<Todo[]>([]);
+export type { Todo } from "#store/todoStore.ts";
 
 export function useTodos() {
-  function addTodo(text: string) {
-    const trimmed = text.trim();
-    if (!trimmed) return;
-    todos.push({ id: crypto.randomUUID(), text: trimmed, done: false });
-  }
+  const store = useTodoStore();
+  const { todos, done, remaining } = storeToRefs(store);
 
-  function toggleTodo(id: string) {
-    const todo = todos.find((item) => item.id === id);
-    if (todo) todo.done = !todo.done;
-  }
-
-  function removeTodo(id: string) {
-    const index = todos.findIndex((item) => item.id === id);
-    if (index !== -1) todos.splice(index, 1);
-  }
-
-  const done = computed(() => todos.filter((todo) => todo.done).length);
-  const remaining = computed(() => todos.length - done.value);
-
-  return { todos, addTodo, toggleTodo, removeTodo, done, remaining };
+  return {
+    todos,
+    done,
+    remaining,
+    addTodo: store.addTodo,
+    toggleTodo: store.toggleTodo,
+    removeTodo: store.removeTodo,
+  };
 }
