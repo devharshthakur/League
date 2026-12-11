@@ -13,7 +13,7 @@
 </script>
 
 <template>
-  <section>
+  <section class="w-full max-w-xl text-center">
     <h1 class="text-2xl font-bold">Todos</h1>
     <p class="mt-1 text-sm text-neutral-400">Add, complete, and remove tasks.</p>
 
@@ -21,7 +21,7 @@
       <input
         v-model="draft"
         placeholder="What needs doing?"
-        class="flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-sm outline-none placeholder:text-neutral-500 focus:border-neutral-500"
+        class="flex-1 rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-2 text-left text-sm outline-none placeholder:text-neutral-500 focus:border-neutral-500"
       />
       <button
         type="submit"
@@ -47,7 +47,7 @@
     </dl>
 
     <p v-if="todos.length === 0" class="mt-6 text-sm text-neutral-500">No todos yet.</p>
-    <ul v-else class="mt-6 space-y-2">
+    <ul v-else class="mt-6 space-y-2 text-left">
       <TodoItem
         v-for="todo in todos"
         :key="todo.id"

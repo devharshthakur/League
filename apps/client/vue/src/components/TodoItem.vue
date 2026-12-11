@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import type { Todo } from "#composables/useTodos.ts";
+  import type { Todo } from "#store/todoStore.ts";
 
   defineProps<{ todo: Todo }>();
   const emit = defineEmits<{ toggle: [id: string]; remove: [id: string] }>();
