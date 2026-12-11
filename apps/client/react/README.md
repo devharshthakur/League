@@ -10,6 +10,7 @@ It is a small todo app that covers the client bootstrap: routing, shared state, 
 - Vite 8 with the React plugin
 - Tailwind CSS 4
 - React Router 8
+- Zustand for todo state management
 - ESLint and Prettier
 
 ## Getting started
@@ -57,7 +58,7 @@ src/
 ├── main.tsx      App entry
 ├── pages/        Route pages
 ├── routes/       Route definitions
-└── store/        Shared todo state
+└── store/        Zustand todo store
 ```
 
 ## Routing
@@ -90,6 +91,7 @@ Add a nav link in the layout when needed:
 
 ```tsx
 import { TodoItem } from "#components/TodoItem.tsx";
+import { useTodoStore } from "#store/todo-store.ts";
 ```
 
 Available aliases: `#components`, `#composables`, `#store`, `#hooks`, `#css`, `#routes`, and `#assets`.

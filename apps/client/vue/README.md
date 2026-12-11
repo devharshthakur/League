@@ -2,7 +2,7 @@
 
 The Vue client for League, part of the League pnpm monorepo as `@league/client-vue`.
 
-It is a small todo app that covers the client bootstrap: routing, shared state, Tailwind styling, and a `components` / `composables` layout.
+It is a small todo app that covers the client bootstrap: routing, shared state, Tailwind styling, and a `components` / `composables` / `store` layout.
 
 ## What's included
 
@@ -10,6 +10,7 @@ It is a small todo app that covers the client bootstrap: routing, shared state, 
 - Vite 8 with the Vue plugin
 - Tailwind CSS 4
 - Vue Router 5
+- Pinia for todo state management
 - ESLint with Vue support, and Prettier
 
 ## Getting started
@@ -53,11 +54,12 @@ src/
 ├── App.vue        Layout and router outlet
 ├── assets/        Imported assets (images, fonts)
 ├── components/    Reusable UI
-├── composables/   Shared state and logic
+├── composables/   Store access wrapper
 ├── css/           Tailwind entry
 ├── main.ts        App entry
 ├── pages/         Route pages
-└── routes/        Route definitions
+├── routes/        Route definitions
+└── store/         Pinia todo store
 ```
 
 ## Routing
@@ -92,6 +94,7 @@ Add a link in `src/App.vue` when needed:
 
 ```ts
 import { useTodos } from "#composables/useTodos.ts";
+import { useTodoStore } from "#store/todoStore.ts";
 ```
 
 Available aliases: `#components`, `#composables`, `#store`, `#hooks`, `#css`, `#routes`, and `#assets`.
