@@ -53,7 +53,7 @@ pnpm dev
 src/
 ├── App.vue        Layout and router outlet
 ├── assets/        Imported assets (images, fonts)
-├── components/    Reusable UI
+├── components/    Reusable UI (NavBar, TodoItem)
 ├── composables/   Store access wrapper
 ├── css/           Tailwind entry
 ├── main.ts        App entry
@@ -64,7 +64,7 @@ src/
 
 ## Routing
 
-Routes live in `src/routes/index.ts`. The router uses `createWebHistory`, and `App.vue` renders pages through `<RouterView />`.
+Routes live in `src/routes/index.ts`. The router uses `createWebHistory`, and `App.vue` renders pages through `<RouterView />`. The navbar is the `NavBar` component in `src/components/NavBar.vue`; `App.vue` renders it above `<RouterView />` as the global layout, so it persists across the Todos and About pages without remounting on navigation.
 
 To add a page:
 
@@ -82,7 +82,7 @@ import SettingsPage from "@/pages/SettingsPage.vue";
 }
 ```
 
-Add a link in `src/App.vue` when needed:
+Add a link in `src/components/NavBar.vue` when needed:
 
 ```vue
 <RouterLink to="/settings">Settings</RouterLink>

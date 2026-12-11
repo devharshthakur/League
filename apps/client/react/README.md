@@ -52,7 +52,7 @@ pnpm dev
 ```text
 src/
 ├── assets/       Imported assets (images, fonts)
-├── components/   Reusable UI
+├── components/   Reusable UI (NavBar, TodoItem)
 ├── css/          Tailwind entry
 ├── hooks/        React hooks
 ├── main.tsx      App entry
@@ -63,7 +63,7 @@ src/
 
 ## Routing
 
-Routes live in `src/routes/AppRouter.tsx`. The app uses a layout route with `<Outlet />`, so every page renders inside the shared header and page shell.
+Routes live in `src/routes/AppRouter.tsx`. The app uses a layout route with `<Outlet />`, so every page renders inside the shared page shell. The navbar is the `NavBar` component in `src/components/NavBar.tsx`; the layout renders it above `<Outlet />`, so it persists across the Todos and About pages without remounting on navigation.
 
 To add a page:
 
@@ -77,7 +77,7 @@ import SettingsPage from "@/pages/SettingsPage.tsx";
 <Route path="/settings" element={<SettingsPage />} />;
 ```
 
-Add a nav link in the layout when needed:
+Add a nav link in `src/components/NavBar.tsx` when needed:
 
 ```tsx
 <NavLink to="/settings" className={navClass}>
