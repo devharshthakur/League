@@ -6,12 +6,12 @@ League/
 ├─ pnpm-workspace.yaml                # apps/*, packages/*
 ├─ tsconfig.base.json                 # shared TS config
 ├─ docker-compose.yml                 # postgres:16 + adminer
-├─ .env.example
 ├─ .gitignore
 ├─ README.md
 │
 ├─ apps/
 │  ├─ server/                         # @league/server
+│  │  ├─ .env.example                  # copy to .env, fill DATABASE_URL + SESSION_SECRET
 │  │  ├─ package.json
 │  │  ├─ tsconfig.json
 │  │  ├─ vitest.config.ts
