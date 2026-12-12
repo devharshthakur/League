@@ -23,4 +23,11 @@ export default defineConfig([
       },
     },
   },
+  {
+    // Page file names are route paths (index.vue, about.vue), not component names.
+    files: ["src/pages/**/*.vue"],
+    rules: {
+      "vue/multi-word-component-names": "off",
+    },
+  },
 ]);
