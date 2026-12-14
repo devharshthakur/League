@@ -1,14 +1,41 @@
 # Football League Simulator
 
+A hosted website for playing shared football leagues (career saves) with friends:
+the games give exhibition matches, this app adds the tournament structure —
+shared saves with invite codes, team picks, entered results, AI-simulated
+fixtures, and one shared standings table per save.
 
+## Architecture
+
+The server is layered top-to-bottom; each layer only talks to the one below it:
+
+```
+routes/      HTTP only — req/res, cookies, status codes, JSON
+   ↓
+services/    use-cases — orchestration (auth today; results next)
+   ↓
+db/queries/  SQL only — parameterized raw SQL via pg, rows normalized to camelCase
+   ↓
+db/pool.ts   Postgres
+```
+
+- `domain/` — pure logic, no SQL/HTTP: schedule generation, tiebreakers,
+  validation, save-advance frontier helpers, and the sim engine.
+- `middleware/` — auth (`requireAuth`), zod body validation, error handler.
+- `utils/` — password hashing (argon2), HMAC-signed httpOnly cookie sessions,
+  `ApiError` / `ApiResponse`.
+- `packages/shared` (`@league/shared`) — the contract shared by server and
+  client: types, zod schemas, and constants (including the fitted
+  `PRESET_TEAM` ratings).
+
+## Project structure
 
 ```
 League/
-├─ package.json                       # root scripts (dev, test, migrate, db:up)
+├─ package.json                       # root scripts (dev, test, typecheck, migrate, db:up)
 ├─ pnpm-workspace.yaml                # apps/*, packages/*
 ├─ tsconfig.base.json                 # shared TS config
 ├─ docker-compose.yml                 # postgres:16 + adminer
-├─ .env.example
 ├─ .gitignore
 ├─ README.md
 │
@@ -17,93 +44,56 @@ League/
 │  │  ├─ package.json
 │  │  ├─ tsconfig.json
 │  │  ├─ vitest.config.ts
+│  │  ├─ .env.example                 # DATABASE_URL, SESSION_SECRET, PORT
 │  │  ├─ db/
 │  │  │  ├─ migrations/
 │  │  │  │  ├─ 001_init.sql
-│  │  │  │  ├─ 002_indexes.sql
-│  │  │  │  └─ ...                    # numbered, run in order
-│  │  │  ├─ seed.sql                  # PL / La Liga presets
-│  │  │  └─ migrate.ts                # hand-rolled migration runner
+│  │  │  │  └─ 002_indexes.sql        # numbered, run in order
+│  │  │  ├─ migrate.ts                # hand-rolled migration runner
+│  │  │  ├─ seed.ts                   # PRESET_TEAM + PRESET_COMPETITION (bulk insert)
+│  │  │  └─ ratings/                  # offline ratings-fitting pipeline (fit_ratings.py)
 │  │  └─ src/
-│  │     ├─ index.ts                  # bootstrap (listen)
+│  │     ├─ main.ts                   # bootstrap (listen)
 │  │     ├─ app.ts                    # express app + route mounting
-│  │     ├─ config.ts                 # env parsing
-│  │     ├─ types.ts                  # server-local types
+│  │     ├─ config.ts                 # env parsing (validates DATABASE_URL, SESSION_SECRET)
 │  │     ├─ db/
-│  │     │  ├─ pool.ts                # pg Pool
-│  │     │  └─ queries/               # parameterized SQL, one file per resource
-│  │     │     ├─ users.ts
-│  │     │     ├─ saves.ts
-│  │     │     ├─ seasons.ts
-│  │     │     ├─ competitions.ts
-│  │     │     ├─ seasonCompetitions.ts
-│  │     │     ├─ teams.ts
-│  │     │     ├─ fixtures.ts
-│  │     │     ├─ results.ts
-│  │     │     ├─ standings.ts        # the aggregation SQL
-│  │     │     └─ qualification.ts    # ROW_NUMBER() top-N
-│  │     ├─ domain/                   # pure logic (no SQL/HTTP)
-│  │     │  ├─ scheduleGenerator.ts   # circle method, double RR, bye
+│  │     │  ├─ pool.ts                # pg Pool + query()
+│  │     │  └─ queries/               # SQL only, one file per resource
+│  │     │     └─ user.ts             # findUserByEmail, insertUser
+│  │     ├─ services/                 # use-case orchestration over domain + queries
+│  │     │  ├─ authService.ts         # signUp / signIn → { user, token }
+│  │     │  └─ authService.test.ts
+│  │     ├─ domain/                   # pure logic (no SQL/HTTP), tests colocated
+│  │     │  ├─ schedularGenerator.ts  # circle method, double RR, bye
 │  │     │  ├─ tiebreakers.ts
-│  │     │  ├─ qualification.ts
-│  │     │  ├─ seasonAdvance.ts
+│  │     │  ├─ simEngine.ts           # xG model + Poisson + per-fixture seeded sim
+│  │     │  ├─ saveAdvance.ts         # human/AI fixture frontier helpers
 │  │     │  └─ validation.ts
-│  │     ├─ routes/
-│  │     │  ├─ auth.ts
-│  │     │  ├─ saves.ts
-│  │     │  ├─ competitions.ts
-│  │     │  ├─ seasons.ts
-│  │     │  ├─ seasonCompetitions.ts
-│  │     │  └─ fixtures.ts
+│  │     ├─ routes/                   # HTTP only
+│  │     │  └─ auth.routes.ts         # POST /auth/signUp, /auth/logIn, /auth/logOut · GET /auth/me
 │  │     ├─ middleware/
-│  │     │  ├─ auth.ts                # session → req.user
-│  │     │  ├─ validate.ts            # zod
-│  │     │  └─ errorHandler.ts
-│  │     ├─ utils/
-│  │     │  ├─ password.ts            # argon2
-│  │     │  └─ session.ts             # signed httpOnly cookie
-│  │     └─ tests/
-│  │        ├─ scheduleGenerator.test.ts
-│  │        ├─ tiebreakers.test.ts
-│  │        └─ qualification.test.ts
+│  │     │  ├─ auth.ts                # session cookie → req.user
+│  │     │  ├─ validate.ts            # zod body validation
+│  │     │  └─ errorhandler.ts        # ApiError → JSON
+│  │     └─ utils/
+│  │        ├─ password.ts            # argon2 hash/verify
+│  │        ├─ session.ts             # signed httpOnly cookie (7d TTL)
+│  │        ├─ ApiError.ts
+│  │        └─ ApiResponse.ts
 │  │
 │  └─ client/                         # @league/client
 │     ├─ package.json
 │     ├─ tsconfig.json
-│     ├─ vite.config.ts               # alias @league/shared → source
-│     ├─ tailwind.config.ts
-│     ├─ postcss.config.js
+│     ├─ vite.config.ts               # alias @league/shared → source; /api proxy → :8000
 │     ├─ index.html
 │     └─ src/
-│        ├─ main.tsx
+│        ├─ main.tsx                  # React root + TanStack Query provider
 │        ├─ App.tsx
-│        ├─ router.tsx
-│        ├─ api/                      # fetch wrapper + TanStack Query hooks
-│        │  ├─ client.ts
-│        │  ├─ auth.ts
-│        │  ├─ saves.ts
-│        │  ├─ competitions.ts
-│        │  ├─ seasonCompetitions.ts
-│        │  └─ fixtures.ts
+│        ├─ router.tsx                # /, /login, /signup, /dashboard
 │        ├─ pages/
-│        │  ├─ LoginPage.tsx
-│        │  ├─ RegisterPage.tsx
-│        │  ├─ DashboardPage.tsx      # save cards (#1, #2, + New)
-│        │  ├─ NewSavePage.tsx        # name, pick competitions, add teams
-│        │  ├─ SavePage.tsx           # league face cards
-│        │  ├─ FixturesPage.tsx       # schedule + score entry
-│        │  └─ StandingsPage.tsx
-│        ├─ components/
-│        │  ├─ Layout.tsx
-│        │  ├─ SaveCard.tsx
-│        │  ├─ CompetitionCard.tsx    # logo + name
-│        │  ├─ FixtureRow.tsx
-│        │  ├─ ScoreInput.tsx
-│        │  └─ StandingsTable.tsx
-│        ├─ hooks/
-│        │  └─ useAuth.ts
-│        ├─ lib/
-│        │  └─ format.ts
+│        │  ├─ loginPage.tsx          # POST /api/auth/logIn
+│        │  ├─ signUpPage.tsx         # POST /api/auth/signUp
+│        │  └─ dashboard.tsx          # placeholder
 │        └─ styles/
 │           └─ index.css
 │
@@ -113,7 +103,47 @@ League/
       ├─ tsconfig.json
       └─ src/
          ├─ index.ts                  # re-exports
-         ├─ types.ts                  # Competition, StandingRow, Fixture, Save…
-         ├─ schemas.ts                # zod (server validation + client forms)
-         └─ constants.ts              # POINTS, tiebreaker orders
+         ├─ types.ts                  # User, Save, SeasonTeam, Fixture, Result…
+         ├─ schema.ts                 # zod inputs (signUp/logIn, …)
+         └─ constants.ts              # points, limits, PRESET_COMPETITION, PRESET_TEAM (fitted ratings)
+```
+
+## Implemented 
+
+- **Auth API** — `POST /auth/signUp`, `POST /auth/logIn`, `POST /auth/logOut`,
+  `GET /auth/me`, behind argon2 + HMAC cookie sessions; client login/signup
+  pages call them via the Vite `/api` proxy.
+- **Sim engine** (`domain/simEngine.ts`) — deterministic per-fixture results:
+  FNV-1a seed hash → mulberry32 → log-linear xG from attack/defence/midfield
+  ratings (frozen fitted constants) → Poisson sampling. Covered by
+  `domain/simEngine.test.ts` (calibration bands verified).
+- **Pure domain** — double round-robin schedule generator, tiebreaker
+  ordering, save-advance frontier helpers, validation — all unit-tested.
+- **DB** — numbered migrations, seed from `PRESET_TEAM` / `PRESET_COMPETITION`.
+
+## Next slices
+
+1. **Results layer** on the services pattern: `db/queries/results.ts` →
+   `services/resultsService.ts` → `routes/results.routes.ts` (idempotent
+   insert; ratings and `rngSeed` read live; goals-only storage).
+2. **Save creation API** (save + seasonTeams + generated fixtures), then the
+   remaining saves/seasons/standings endpoints and client screens. See
+   `todo.md` for the full build order.
+
+## Commands
+
+```bash
+pnpm install
+
+# database (Postgres on host port 5433, Adminer on 8080)
+pnpm db:up
+pnpm migrate
+pnpm --filter @league/server exec tsx db/seed.ts
+
+# dev (server :8000 + client :5173 in parallel)
+pnpm dev
+
+# checks
+pnpm test
+pnpm typecheck
 ```
