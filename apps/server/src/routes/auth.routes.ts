@@ -1,9 +1,10 @@
 import { Router } from "express";
-import { userSignIn, userSignUp, userLogOut } from "../db/queries/user.ts";
+import { signIn, signUp } from "../services/authService.ts";
 import type { Request, Response } from "express";
 import { logInInput, signUpInput } from "@league/shared";
 import { validate } from "../middleware/validate.ts";
 import { requireAuth, type AuthRequest } from "../middleware/auth.ts";
+import { SESSION_COOKIE } from "../utils/session.ts";
 
 const router: Router = Router();
 
@@ -11,19 +12,35 @@ router.post(
   "/logIn",
   validate(logInInput),
   async (req: Request, res: Response) => {
-    await userSignIn(req, res);
+    const { user, token } = await signIn(req.body);
+    res
+      .status(200)
+      .cookie(SESSION_COOKIE, token, {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+      })
+      .json({ userId: user.userId, email: user.email });
   },
 );
 
 router.post("/logOut", (_req: Request, res: Response) => {
-  userLogOut(res);
+  res.status(204).clearCookie(SESSION_COOKIE, { path: "/" }).end();
 });
 
 router.post(
   "/signUp",
   validate(signUpInput),
   async (req: Request, res: Response) => {
-    await userSignUp(req, res);
+    const { user, token } = await signUp(req.body);
+    res
+      .status(201)
+      .cookie(SESSION_COOKIE, token, {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+      })
+      .json({ userId: user.userId, name: user.name, email: user.email });
   },
 );
 

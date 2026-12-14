@@ -1,5 +1,4 @@
 import argon2 from "argon2";
-import { ApiError } from "./ApiError";
 
 //To hash the password inside the database for security
 export async function PasswordHash(plainText: string): Promise<string> {
@@ -16,8 +15,5 @@ export async function HashedPasswordCheck(
     hashedPassword,
     inputPassword,
   );
-  if (!isVerified) {
-    throw new ApiError(401, "Incorrect Password");
-  }
   return isVerified;
 }
