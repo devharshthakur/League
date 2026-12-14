@@ -2,9 +2,8 @@ import React, { useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router";
 
 type LoginResponse = {
-  name: string;
+  userId: string;
   email: string;
-  password: string;
 };
 
 export default function LogInPage() {
@@ -18,7 +17,7 @@ export default function LogInPage() {
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     try {
-      const response = await fetch("/auth/loginIn", {
+      const response = await fetch("/api/auth/logIn", {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -37,7 +36,7 @@ export default function LogInPage() {
       setEmail("");
       setPassword("");
       navigate("/dashboard", { replace: true }); //Redirect to the dashboard after the user is logged in
-      setSuccessMessage(`Welcome ${logged.name}! You have been logged in `);
+      setSuccessMessage(`Welcome ${logged.email}! You have been logged in `);
     } catch (error) {
       if (error instanceof Error) {
         setErrorMessage(error.message);
