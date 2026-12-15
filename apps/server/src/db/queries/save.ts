@@ -1,4 +1,4 @@
-import { pool, query } from "../pool";
+import { pool, query } from "../pool.ts";
 import type { save_status, modes } from "@league/shared";
 import type { Save } from "@league/shared";
 
@@ -44,10 +44,10 @@ export async function createSave(
   try {
     //making one connection to database
     await client.query("BEGIN");
-    const { rows } = await query(
+    const { rows } = await client.query(
       `INSERT INTO save(hostUserId,competitionId,number,name,mode,inviteCode,rngSeed)
-        VALUES($1,$2,(SELECT COALESCE(MAX(number),0 + 1 FROM save WHERE hostUserId=$1),$3,'career',$4,$5)
-        RETURNING saveId,hostUserId,competitionId,number,name,inviteCode,rngSeed,createdAt,currentSeasonId`,
+        VALUES($1,$2,(SELECT COALESCE(MAX(number),0) + 1 FROM save WHERE hostUserId=$1),$3,'career',$4,$5)
+        RETURNING saveId,hostUserId,competitionId,number,name,mode,inviteCode,status,rngSeed,createdAt,currentSeasonId`,
       [hostUserId, competitionId, name, inviteCode, rngSeed],
     );
     const raw = rows[0] as RawSaveRow | undefined;
@@ -56,7 +56,7 @@ export async function createSave(
     }
 
     //adding the member into the save(the host)
-    await client.query("INSER INTO saveMemeber(saveId,userId) VALUES($1,$2)", [
+    await client.query("INSERT INTO saveMember(saveId,userId) VALUES($1,$2)", [
       raw.saveid,
       raw.hostuserid,
     ]);
@@ -65,8 +65,25 @@ export async function createSave(
 
     return normalizeSaveRow(raw);
   } catch (error) {
+    await client.query("ROLLBACK");
     throw error;
   } finally {
     client.release();
   }
 }
+
+
+export async function findByInviteCode(
+  inviteCode: string,
+): Promise<Save | null> {
+  const { rows } = await query(
+    `SELECT saveId, competitionId, hostUserId, number, name, mode, inviteCode, status, rngSeed, createdAt, currentSeasonId
+     FROM save WHERE inviteCode=$1 AND status='lobby'`,
+    [inviteCode],
+  );
+
+  const raw = rows[0] as RawSaveRow | undefined;
+
+  return raw ? normalizeSaveRow(raw) : null;
+}
+
