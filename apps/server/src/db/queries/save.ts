@@ -72,7 +72,6 @@ export async function createSave(
   }
 }
 
-
 export async function findByInviteCode(
   inviteCode: string,
 ): Promise<Save | null> {
@@ -86,4 +85,3 @@ export async function findByInviteCode(
 
   return raw ? normalizeSaveRow(raw) : null;
 }
-
