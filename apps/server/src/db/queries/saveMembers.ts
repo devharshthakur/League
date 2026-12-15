@@ -1,11 +1,11 @@
-import { query } from "../pool";
-import type { member_status, save_status, SaveMember } from "@league/shared";
+import { query } from "../pool.ts";
+import type { member_status, SaveMember } from "@league/shared";
 
 type RawSaveMemberRow = {
   savememberid: string;
   saveid: string;
   userid: string;
-  teamid: string;
+  teamid: string|null;
   autosim: boolean;
   status: member_status;
   joinedat: string;
@@ -29,13 +29,13 @@ export async function addMember(
   userId: string,
 ): Promise<SaveMember> {
   const { rows } = await query(
-    `INSERT INTO saveMember(saveId,userId)
-        VALUES($1,$2) RETURNING saveMemberId, saveId, userId, teamId, autoSim, status, joinedAt`,
+    ` INSERT INTO saveMember(saveId, userId) SELECT $1, $2 FROM save WHERE saveId = $1 AND status = 'lobby'
+       RETURNING saveMemberId, saveId, userId, teamId, autoSim, status, joinedAt`,
     [saveId, userId],
   );
   const raw = rows[0] as RawSaveMemberRow | undefined;
   if (!raw) {
-    throw new Error("addMemeber: save not found or not in lobby");
+    throw new Error("addMember: save not found or not in lobby");
   }
   return normalizeSaveMember(raw);
 }
@@ -43,32 +43,30 @@ export async function addMember(
 export async function listMembers(saveId: string): Promise<SaveMember[]> {
   const { rows } = await query(
     `SELECT saveMemberId,saveId,userId,teamId,autoSim,status,joinedAt 
-        FROM savemember WHERE saveId=$1 `,
+        FROM savemember WHERE saveId=$1
+        ORDER BY joinedAt ASC `,
     [saveId],
   );
 
-  const rawRows = rows as RawSaveMemberRow[];
+  const rawRows = rows as RawSaveMemberRow[
+
+  ];
   return rawRows.map(normalizeSaveMember); //on every row of rawRows apply normalize function on it
 }
 
 export async function findMemberById(
   saveId: string,
   userId: string,
-): Promise<SaveMember | null> {
+): Promise<SaveMember |null> {
   const { rows } = await query(
     `SELECT saveMemberId,saveId,userId,teamId,autoSim,status,joinedAt
         FROM saveMember WHERE saveId=$1 AND userId=$2`,
     [saveId, userId],
   );
 
-  const raw = rows[0] as RawSaveMemberRow;
-  if (!raw) {
-    throw new Error(
-      "findMemberById: cant find the member linked to the saveId",
-    );
-  }
-  return raw ? normalizeSaveMember(raw) : null;
-}
+  const raw = rows[0] as RawSaveMemberRow |undefined;
+  return  raw?normalizeSaveMember(raw):null;
+} 
 
 // to set the team of the user
 export async function setTeam(saveId:string,userId:string,teamId:string):Promise<SaveMember>{
@@ -89,5 +87,37 @@ export async function setTeam(saveId:string,userId:string,teamId:string):Promise
     return normalizeSaveMember(raw)
 }
 
+
+//removes member by setting there status as removed rather than just deleting the cloumn so the history stays intact 
+export async function removeMember(saveId:string,userId:string):Promise<SaveMember>{
+const {rows} =await query(`UPDATE saveMember
+  SET status='removed',teamId=NULL 
+  WHERE saveId=$1 AND userId=$2
+  RETURNING saveMemberId,saveId,userId,teamId,autoSim,status,joinedAt`,
+[saveId,userId]);
+
+const raw=rows[0] as RawSaveMemberRow |undefined;
+if(!raw){
+  throw new Error("removeMember : It didnt return any rows")
+}
+
+return normalizeSaveMember(raw)
+}
+
+
+export async function setAutoSim(saveId:string,userId:string,autoSim:boolean):Promise<SaveMember>{
+  const {rows} = await query(`UPDATE saveMember
+    SET autoSim=$1
+    WHERE saveId=$2 AND userId=$3 AND status = 'active'
+    RETURNING saveMemberId,saveId,userId,teamId,autoSim,status,joinedAt`,
+  [autoSim,saveId,userId])
+  const raw=rows[0] as RawSaveMemberRow |undefined;
+
+  if(!raw){
+    throw new Error("setAutoSim: it didnt return any rows");
+  }
+
+  return normalizeSaveMember(raw);
+}
 
 
