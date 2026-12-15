@@ -81,6 +81,4 @@ async function main(): Promise<void> {
 main().catch((err) => {
   console.error("Migration failed:", err);
   process.exitCode = 1; // non-zero so the CLI/CI reports failure
-
-
 });
