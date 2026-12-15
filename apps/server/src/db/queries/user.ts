@@ -47,7 +47,7 @@ export async function insertUser(
   const { rows } = await query(
     `INSERT INTO users(name,email,passwordHash)
         VALUES($1,$2,$3)
-        RETURNING userId,name,email,createdAt`,
+        RETURNING userId,name,passwordHash,email,createdAt`,
     [name, email, passwordHash],
   );
   const user = rows[0] as RawUserRow | undefined;
