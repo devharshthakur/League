@@ -1,0 +1,72 @@
+import { pool, query } from "../pool";
+import type { save_status, modes } from "@league/shared";
+import type { Save } from "@league/shared";
+
+type RawSaveRow = {
+  saveid: string;
+  competitionid: string; //FK
+  hostuserid: string; //FK
+  invitecode: string;
+  status: save_status;
+  mode: modes;
+  number: number;
+  name: string;
+  rngseed: string;
+  createdat: string;
+  currentseasonid: string | null;
+};
+
+//I have used normalization here so that the there is no leaks in the app and there is consistency of camel casing throughout the code
+//and also because of shared type of save
+function normalizeSaveRow(row: RawSaveRow) {
+  return {
+    saveId: row.saveid,
+    competitionId: row.competitionid,
+    hostUserId: row.hostuserid,
+    number: row.number,
+    name: row.name,
+    mode: row.mode,
+    inviteCode: row.invitecode,
+    status: row.status,
+    rngSeed: row.rngseed,
+    createdAt: row.createdat,
+    currentSeasonId: row.currentseasonid,
+  };
+}
+export async function createSave(
+  hostUserId: string,
+  competitionId: string,
+  name: string,
+  inviteCode: string,
+  rngSeed: string,
+): Promise<Save> {
+  const client = await pool.connect();
+  try {
+    //making one connection to database
+    await client.query("BEGIN");
+    const { rows } = await query(
+      `INSERT INTO save(hostUserId,competitionId,number,name,mode,inviteCode,rngSeed)
+        VALUES($1,$2,(SELECT COALESCE(MAX(number),0 + 1 FROM save WHERE hostUserId=$1),$3,'career',$4,$5)
+        RETURNING saveId,hostUserId,competitionId,number,name,inviteCode,rngSeed,createdAt,currentSeasonId`,
+      [hostUserId, competitionId, name, inviteCode, rngSeed],
+    );
+    const raw = rows[0] as RawSaveRow | undefined;
+    if (!raw) {
+      throw new Error("createSave:INSERT returned no row");
+    }
+
+    //adding the member into the save(the host)
+    await client.query("INSER INTO saveMemeber(saveId,userId) VALUES($1,$2)", [
+      raw.saveid,
+      raw.hostuserid,
+    ]);
+
+    await client.query("COMMIT");
+
+    return normalizeSaveRow(raw);
+  } catch (error) {
+    throw error;
+  } finally {
+    client.release();
+  }
+}
