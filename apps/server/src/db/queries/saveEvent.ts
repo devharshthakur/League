@@ -38,4 +38,17 @@ import type { SaveEvent } from "@league/shared";
     return normalizeSaveEvent(raw)
  }
 
- 
+ export async function listEvents(saveId:string):Promise<SaveEvent[]>{
+    const {rows} =await query(`SELECT * FROM saveEvent 
+        WHERE saveId=$1
+        ORDER BY createdAt`,
+    [saveId]);
+
+    const rawRows=rows as RawSaveEventRow[]
+    if(rawRows?.length==0){
+        throw new Error("listEvents: SELECT statement didnt return any rows for the save id ")
+    }
+
+    return rawRows.map(normalizeSaveEvent)
+ }
+
