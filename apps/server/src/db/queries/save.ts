@@ -85,3 +85,10 @@ export async function findByInviteCode(
 
   return raw ? normalizeSaveRow(raw) : null;
 }
+
+export async function listInviteCodes(): Promise<Set<string>> {
+  const { rows } = await query(`SELECT inviteCode FROM save`);
+  return new Set(
+    rows.map((row) => (row as { invitecode: string }).invitecode),
+  );
+}
