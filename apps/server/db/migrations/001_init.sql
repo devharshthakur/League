@@ -40,7 +40,7 @@ CREATE TABLE save(
     mode modes NOT NULL,
     inviteCode text NOT NULL UNIQUE, --unguessable join code; regenerating it = old code dies
     status save_status NOT NULL DEFAULT 'lobby', --lobby -> active -> archived
-    rngSeed bigint NOT NULL,
+    rngSeed text NOT NULL,
     createdAt timestamptz NOT NULL DEFAULT now(),
     currentSeasonId uuid
 );
