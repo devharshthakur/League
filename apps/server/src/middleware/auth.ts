@@ -2,10 +2,12 @@ import { SESSION_COOKIE, verifySession } from "../utils/session.ts";
 import type { Request, Response, NextFunction } from "express";
 import { ApiError } from "../utils/ApiError.ts";
 
+
 export interface AuthRequest extends Request {
   user: { id: string };
 }
 
+//to check if the user has the token meaning logged in or not 
 export function requireAuth(
   req: Request,
   _res: Response,
