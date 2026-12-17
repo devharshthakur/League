@@ -24,7 +24,7 @@ function normalizeSaveMember(row: RawSaveMemberRow): SaveMember {
 }
 
 //to add member into the save
-export async function addMember(
+export async function insertMember(
   saveId: string,
   userId: string,
 ): Promise<SaveMember> {
