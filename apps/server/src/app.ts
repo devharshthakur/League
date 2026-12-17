@@ -2,9 +2,9 @@ import express from "express";
 import { type Request, type Response, type Express } from "express";
 import cookieParser from "cookie-parser";
 import { query } from "./db/pool.ts";
-import authRouter from "./routes/auth.routes.ts";
 import { errorHandler } from "./middleware/errorhandler.ts";
-
+import authRouter from "./routes/auth.routes.ts";
+import savesRouter from "./routes/saves.routes.ts";
 const app: Express = express();
 app.use(express.json());
 app.use(cookieParser()); // parses the Cookie header into req.cookies
@@ -27,6 +27,9 @@ app.get("/", (req: Request, res: Response) => {
 
 //routes
 app.use("/auth", authRouter);
+app.use("/saves",savesRouter);
 app.use(errorHandler); //auth routes
 
 export default app;
+
+
