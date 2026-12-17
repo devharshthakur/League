@@ -33,7 +33,7 @@ function normalizeSaveRow(row: RawSaveRow) {
     currentSeasonId: row.currentseasonid,
   };
 }
-export async function createSave(
+export async function insertSave(
   hostUserId: string,
   competitionId: string,
   name: string,
