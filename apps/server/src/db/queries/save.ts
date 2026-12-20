@@ -1,6 +1,6 @@
 import { pool, query } from "../pool.ts";
 import type { save_status, modes } from "@league/shared";
-import type { Save,Competition } from "@league/shared";
+import type { Save, Competition } from "@league/shared";
 
 type RawSaveRow = {
   saveid: string;
@@ -16,13 +16,13 @@ type RawSaveRow = {
   currentseasonid: string | null;
 };
 
-type RawCompetitionRow={
-  competitionid:string,
-  name:string,
-  avatar:string,
-  createdat:string,
-  ownerid:string|null;
-}
+type RawCompetitionRow = {
+  competitionid: string;
+  name: string;
+  avatar: string;
+  createdat: string;
+  ownerid: string | null;
+};
 
 //I have used normalization here so that the there is no leaks in the app and there is consistency of camel casing throughout the code
 //and also because of shared type of save
@@ -42,15 +42,14 @@ function normalizeSaveRow(row: RawSaveRow) {
   };
 }
 
-function normalizeCompetitionId(row:RawCompetitionRow){
+function normalizeCompetitionId(row: RawCompetitionRow) {
   return {
-    competitionId:row.competitionid,
-    name:row.name,
-    avatar:row.avatar,
-    createdAt:row.createdat,
-    ownerId:row.ownerid,
-  }
-
+    competitionId: row.competitionid,
+    name: row.name,
+    avatar: row.avatar,
+    createdAt: row.createdat,
+    ownerId: row.ownerid,
+  };
 }
 export async function insertSave(
   hostUserId: string,
@@ -107,31 +106,33 @@ export async function findByInviteCode(
 
 export async function listInviteCodes(): Promise<Set<string>> {
   const { rows } = await query(`SELECT inviteCode FROM save`);
-  return new Set(
-    rows.map((row) => (row as { invitecode: string }).invitecode),
-  );
+  return new Set(rows.map((row) => (row as { invitecode: string }).invitecode));
 }
 
-export async function findSaveById(saveId:string):Promise<Save|null>{
-  const {rows}=await query(`SELECT saveId, competitionId, hostUserId, number, name, mode,
+export async function findSaveById(saveId: string): Promise<Save | null> {
+  const { rows } = await query(
+    `SELECT saveId, competitionId, hostUserId, number, name, mode,
      inviteCode, status, rngSeed, createdAt, currentSeasonId
      FROM save WHERE saveId=$1`,
-    [saveId])
+    [saveId],
+  );
 
-    const raw =rows[0] as RawSaveRow | null;
+  const raw = rows[0] as RawSaveRow | null;
 
-    return raw?normalizeSaveRow(raw):null
+  return raw ? normalizeSaveRow(raw) : null;
 }
 
-export async function findCompetitionById(competitionId:string):Promise<Competition|null> {
-  const {rows} =await query(`SELECT competitionId,name,avatar,createdAt,ownerId
+export async function findCompetitionById(
+  competitionId: string,
+): Promise<Competition | null> {
+  const { rows } = await query(
+    `SELECT competitionId,name,avatar,createdAt,ownerId
     FROM competition
     WHERE competitionId=$1`,
-  [competitionId]);
+    [competitionId],
+  );
 
-  const raw=rows[0] as RawCompetitionRow |undefined
+  const raw = rows[0] as RawCompetitionRow | undefined;
 
-
-  return raw?normalizeCompetitionId(raw):null
+  return raw ? normalizeCompetitionId(raw) : null;
 }
-

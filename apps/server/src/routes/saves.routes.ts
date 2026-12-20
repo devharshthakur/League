@@ -1,13 +1,11 @@
 import { Router } from "express";
 import { createSave } from "../services/saveService";
 import { saveInput, type Save, type SaveInput } from "@league/shared";
-import { requireAuth,type AuthRequest } from "../middleware/auth";
+import { requireAuth, type AuthRequest } from "../middleware/auth";
 import { validate } from "../middleware/validate";
-import type { Request,Response } from "express";
+import type { Request, Response } from "express";
 
-
-const router:Router=Router();
-
+const router: Router = Router();
 
 router.post(
   "/",
@@ -23,10 +21,8 @@ router.post(
       name,
     });
 
-    res
-    .status(201)
-    .json({ save });
+    res.status(201).json({ save });
   },
 );
 
-export default router
+export default router;

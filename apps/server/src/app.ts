@@ -27,9 +27,7 @@ app.get("/", (req: Request, res: Response) => {
 
 //routes
 app.use("/auth", authRouter);
-app.use("/saves",savesRouter);
+app.use("/saves", savesRouter);
 app.use(errorHandler); //auth routes
 
 export default app;
-
-

@@ -1,4 +1,4 @@
-import {query} from "../pool.ts"
+import { query } from "../pool.ts";
 
 export async function listTeamIdsByNames(names: string[]): Promise<string[]> {
   const { rows } = await query(
