@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { createSave } from "../services/saveService";
-import { saveInput, saveIdInput ,type SaveIdInput,type Save, type SaveInput, type JoinSaveInput } from "@league/shared";
+import { saveInput, saveIdInput ,type SaveIdInput,type Save, type SaveInput, type JoinSaveInput, joinSaveInput } from "@league/shared";
 import { requireAuth, type AuthRequest } from "../middleware/auth";
 import { validate } from "../middleware/validate";
 import type { Request, Response } from "express";
@@ -30,7 +30,7 @@ router.post(
 );
 
 router.post("/joinSave",
-    requireAuth,validate(saveIdInput),
+    requireAuth,validate(joinSaveInput),
     async(req:Request,res:Response)=>{
         const{user}=req as AuthRequest
         const {inviteCode}=req.body as JoinSaveInput
