@@ -52,19 +52,33 @@ export async function addMember(input: {
 
 export async function removeMember(input: {
   saveId: string;
-  userId: string;
+  actorUserId:string;
+  targetUserId: string;
 }): Promise<SaveMember> {
-  const { saveId, userId } = input;
+  const { saveId, targetUserId,actorUserId } = input;
 
   //checking if the member is in the save or not
+const save=await findSaveById(saveId)
+if(save==null){
+    throw new ApiError(404,"Save doesnt exist")
+}
 
-  const memberInSave = await findMemberById(saveId, userId);
+if(save.hostUserId !== actorUserId){
+    throw new ApiError(403,"Only host can remove members");
+}
+
+if(save.hostUserId === targetUserId){
+    throw new ApiError(400,"Host cannot remove themselves")
+}
+
+
+  const memberInSave = await findMemberById(saveId, targetUserId);
 
   if (memberInSave == null) {
     throw new ApiError(404, "Member is not in the save");
   }
 
-  const removedMember = await deleteMember(saveId, userId);
+  const removedMember = await deleteMember(saveId, targetUserId);
 
   return removedMember;
 }
@@ -72,9 +86,19 @@ export async function removeMember(input: {
 export async function enableAutoSim(input: {
   saveId: string;
   userId: string;   
-  autoSim: true;
+  actorUserId:string
+  autoSim: boolean;
 }): Promise<SaveMember> {
-  const { saveId, userId, autoSim } = input;
+  const { saveId, userId,actorUserId, autoSim } = input;
+
+  const save=await findSaveById(saveId)
+    if (save == null) {
+    throw new ApiError(404, "Save doesnt exist");
+  }
+
+  if (save.hostUserId !== actorUserId) {
+    throw new ApiError(403, "Only the host can automate members");
+  }
 
   const memberInSave = await findMemberById(saveId, userId);
   if (memberInSave == null) {
