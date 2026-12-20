@@ -1,6 +1,6 @@
 import { pool, query } from "../pool.ts";
 import type { save_status, modes } from "@league/shared";
-import type { Save } from "@league/shared";
+import type { Save,Competition } from "@league/shared";
 
 type RawSaveRow = {
   saveid: string;
@@ -15,6 +15,14 @@ type RawSaveRow = {
   createdat: string;
   currentseasonid: string | null;
 };
+
+type RawCompetitionRow={
+  competitionid:string,
+  name:string,
+  avatar:string,
+  createdat:string,
+  ownerid:string|null;
+}
 
 //I have used normalization here so that the there is no leaks in the app and there is consistency of camel casing throughout the code
 //and also because of shared type of save
@@ -32,6 +40,17 @@ function normalizeSaveRow(row: RawSaveRow) {
     createdAt: row.createdat,
     currentSeasonId: row.currentseasonid,
   };
+}
+
+function normalizeCompetitionId(row:RawCompetitionRow){
+  return {
+    competitionId:row.competitionid,
+    name:row.name,
+    avatar:row.avatar,
+    createdAt:row.createdat,
+    ownerId:row.ownerid,
+  }
+
 }
 export async function insertSave(
   hostUserId: string,
@@ -104,5 +123,19 @@ export async function findSaveById(saveId:string):Promise<Save|null>{
       throw new Error("findSaveById: Didnt return any rows")
     }
     return normalizeSaveRow(raw)
+}
+
+export async function findCompetitionById(competitionId:string):Promise<Competition|null> {
+  const {rows} =await query(`SELECT competitionId,name,avatar,createdAt,ownerId
+    FROM competition
+    WHERE competitionId=$1`,
+  [competitionId]);
+
+  const raw=rows[0] as RawCompetitionRow |undefined
+  if(!raw){
+    throw new Error("findByCompetitionId: Returned no rows")
+  }
+
+  return normalizeCompetitionId(raw);
 }
 
