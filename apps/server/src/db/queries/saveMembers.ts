@@ -92,7 +92,7 @@ export async function setTeam(
 }
 
 //removes member by setting there status as removed rather than just deleting the cloumn so the history stays intact
-export async function removeMember(
+export async function deleteMember(
   saveId: string,
   userId: string,
 ): Promise<SaveMember> {
