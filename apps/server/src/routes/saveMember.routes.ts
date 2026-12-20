@@ -30,7 +30,7 @@ router.post("/removeMembers",
     }
 )
 
-router.post("AutoSim",
+router.post("/AutoSim",
     requireAuth,validate(autoSimInput),
     async(req:Request,res:Response)=>{
         const{user}=req as AuthRequest;
@@ -44,7 +44,7 @@ router.post("AutoSim",
     }
 )
 
-router.post("TeamChoice",
+router.post("/TeamChoice",
     requireAuth,validate(teamPickInput),
     async(req:Request,res:Response)=>{
         const {user}=req as AuthRequest
