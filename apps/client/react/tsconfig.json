@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",
@@ -9,7 +9,8 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "paths": {
-      "@league/shared": ["../../packages/shared/src/index.ts"]
+      "@/*": ["./src/*"],
+      "@league/shared": ["../../../packages/shared/src/index.ts"]
     }
   },
   "include": ["src", "vite.config.ts"]
