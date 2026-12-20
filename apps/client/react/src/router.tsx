@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
-import SignUpPage from "./pages/signUpPage.tsx";
-import LogInPage from "./pages/loginPage.tsx";
-import Dashboard from "./pages/dashboard.tsx";
+import SignUpPage from "@/pages/SignUpPage.tsx";
+import LogInPage from "@/pages/LoginPage.tsx";
+import Dashboard from "@/pages/DashboardPage.tsx";
 
 export default function AppRouter() {
   return (
