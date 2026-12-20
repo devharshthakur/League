@@ -30,12 +30,17 @@ export const saveIdInput=z.object({
     saveId:z.uuid()
 })
 
-export const autoSimInput=z.object({
-    autoSim:z.boolean()
-})
+export const autoSimInput = saveIdInput.extend({
+  targetUserId: z.uuid(),
+  autoSim: z.boolean(),
+});
+
 
 export const teamPickInput= saveIdInput.extend({
     teamId:z.uuid()
+})
+export const removedUserInput=saveIdInput.extend({
+    targetUserId:z.uuid()
 })
 
 
@@ -59,6 +64,7 @@ export type SaveInput = z.infer<typeof saveInput>;
 export type ResultInput=z.infer<typeof resultInput>;
 export type TeamPickInput=z.infer<typeof teamPickInput>;
 export type SaveIdInput=z.infer<typeof saveIdInput>;
-export type AutoSim=z.infer<typeof autoSimInput>;
+export type AutoSimInput=z.infer<typeof autoSimInput>;
 export type JoinSaveInput=z.infer<typeof joinSaveInput>;
+export type RemovedUserInput=z.infer<typeof removedUserInput>;
 
