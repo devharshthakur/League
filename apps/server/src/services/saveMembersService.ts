@@ -11,6 +11,7 @@ import { ApiError } from "../utils/ApiError.ts";
 import { validateCanJoin, validateTeamClaim } from "../domain/validation.ts";
 import { findSaveById, findCompetitionById } from "../db/queries/save.ts";
 import { listTeamIdsByNames } from "../db/queries/team.ts";
+import { addEvent } from "../db/queries/saveEvent.ts";
 
 export async function listOfMembers(input: {
   saveId: string;
@@ -47,7 +48,12 @@ export async function addMember(input: {
 
   validateCanJoin({ save_status: save.status, userId, members, roster });
 
-  return insertMember(saveId, userId);
+  const member = await insertMember(saveId, userId);
+  await addEvent(saveId, userId, "member_joined", {
+    saveMemberId: member.saveMemberId,
+  });
+
+  return member;
 }
 
 export async function removeMember(input: {
@@ -79,6 +85,10 @@ if(save.hostUserId === targetUserId){
   }
 
   const removedMember = await deleteMember(saveId, targetUserId);
+  await addEvent(saveId, actorUserId, "member_removed", {
+    targetUserId,
+    teamId: memberInSave.teamId,
+  });
 
   return removedMember;
 }
@@ -106,6 +116,10 @@ export async function enableAutoSim(input: {
   }
 
   const simSet = await setAutoSim(saveId, userId, autoSim);
+  await addEvent(saveId, actorUserId, "results_automated", {
+    targetUserId: userId,
+    autoSim,
+  });
 
   return simSet;
 }
@@ -141,5 +155,8 @@ export async function ChooseTeam(input: {
     roster,
   });
 
-  return setTeam(saveId, userId, teamId);
+  const member = await setTeam(saveId, userId, teamId);
+  await addEvent(saveId, userId, "team_picked", { teamId });
+
+  return member;
 }
