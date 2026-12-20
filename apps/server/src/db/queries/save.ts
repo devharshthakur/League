@@ -92,3 +92,17 @@ export async function listInviteCodes(): Promise<Set<string>> {
     rows.map((row) => (row as { invitecode: string }).invitecode),
   );
 }
+
+export async function findSaveById(saveId:string):Promise<Save|null>{
+  const {rows}=await query(`SELECT saveId, competitionId, hostUserId, number, name, mode,
+     inviteCode, status, rngSeed, createdAt, currentSeasonId
+     FROM save WHERE saveId=$1`,
+    [saveId])
+
+    const raw =rows[0] as RawSaveRow | null;
+    if(raw==null){
+      throw new Error("findSaveById: Didnt return any rows")
+    }
+    return normalizeSaveRow(raw)
+}
+
