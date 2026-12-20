@@ -4,9 +4,11 @@ packages:
   - "packages/*"
 
 # Allow esbuild's postinstall (needed by tsx / vite) to run.
+# vue-demi's postinstall picks the Vue 2/3 entry for @tanstack/vue-query.
 allowBuilds:
   argon2: true
   esbuild: true
+  vue-demi: true
 
 minimumReleaseAgeExclude:
   - "@tanstack/query-core@5.104.4"
