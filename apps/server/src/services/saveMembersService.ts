@@ -1,13 +1,21 @@
 import type { SaveMember } from "@league/shared";
 import { insertMember,listMembers,findMemberById,setTeam } from "../db/queries/saveMembers";
+import { ApiError } from "../utils/ApiError";
 
 export async function addMember(input:{
     saveId:string,
     userId:string,
-}):Promise<SaveMember>{
+}):Promise<SaveMember|null>{
+
+    //check if the member is laready in the save or not 
+        
 
     const {saveId,userId} = input;
+   const memberAlreadyInSave=findMemberById(saveId,userId)
 
+   if(memberAlreadyInSave==null){
+
+   }
     const member=await insertMember(saveId,userId)
 
     return member
