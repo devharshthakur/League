@@ -119,10 +119,8 @@ export async function findSaveById(saveId:string):Promise<Save|null>{
     [saveId])
 
     const raw =rows[0] as RawSaveRow | null;
-    if(raw==null){
-      throw new Error("findSaveById: Didnt return any rows")
-    }
-    return normalizeSaveRow(raw)
+
+    return raw?normalizeSaveRow(raw):null
 }
 
 export async function findCompetitionById(competitionId:string):Promise<Competition|null> {
@@ -132,10 +130,8 @@ export async function findCompetitionById(competitionId:string):Promise<Competit
   [competitionId]);
 
   const raw=rows[0] as RawCompetitionRow |undefined
-  if(!raw){
-    throw new Error("findByCompetitionId: Returned no rows")
-  }
 
-  return normalizeCompetitionId(raw);
+
+  return raw?normalizeCompetitionId(raw):null
 }
 
