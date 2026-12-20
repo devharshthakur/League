@@ -1,6 +1,8 @@
-import type { SaveMember } from "@league/shared";
-import { insertMember,listMembers,findMemberById,setTeam,deleteMember, setAutoSim } from "../db/queries/saveMembers";
-import { ApiError } from "../utils/ApiError";∫
+import { PRESET_TEAM, type SaveMember } from "@league/shared";
+import { insertMember,listMembers,findMemberById,setTeam,deleteMember, setAutoSim } from "../db/queries/saveMembers.ts";
+import { ApiError } from "../utils/ApiError.ts";
+import { validateTeamClaim } from "../domain/validation.ts";
+import { findSaveById,findCompetitionById } from "../db/queries/save.ts";
 
 export async function addMember(input:{
     saveId:string,
@@ -79,10 +81,17 @@ export async function ChooseTeam(input:{
 }){
     const {saveId,userId,teamId}=input
 
+    const members=await listMembers(saveId)
     //check if the member is already in the save or not before assigning the team to them 
-
+    const save=await findSaveById(saveId)
+    if(save==null){
+        throw new ApiError(404,"Save doesnt exist ")
+    }
+    const comp=await findCompetitionById(save.competitionId)
+    const rosterNames:string[]=PRESET_TEAM.filter((t)=>t.league==comp?.name).map(t=>t.name)
     const memberInSave=await findMemberById(saveId,userId)
 
+    validateTeamClaim({saveStatus:save.status,userId:userId,teamId:teamId,members:members,roster:rosterNames})
     if(memberInSave==null){
         throw new ApiError(404,"Member is not in this save");
     }
