@@ -81,21 +81,25 @@ League/
 │  │        ├─ ApiError.ts
 │  │        └─ ApiResponse.ts
 │  │
-│  └─ client/                         # @league/client
-│     ├─ package.json
-│     ├─ tsconfig.json
-│     ├─ vite.config.ts               # alias @league/shared → source; /api proxy → :8000
-│     ├─ index.html
-│     └─ src/
-│        ├─ main.tsx                  # React root + TanStack Query provider
-│        ├─ App.tsx
-│        ├─ router.tsx                # /, /login, /signup, /dashboard
-│        ├─ pages/
-│        │  ├─ loginPage.tsx          # POST /api/auth/logIn
-│        │  ├─ signUpPage.tsx         # POST /api/auth/signUp
-│        │  └─ dashboard.tsx          # placeholder
-│        └─ styles/
-│           └─ index.css
+│  └─ client/
+│     └─ react/                       # @league/client-react
+│        ├─ package.json
+│        ├─ tsconfig.json
+│        ├─ vite.config.ts            # alias @league/shared → source, @ → src; /api proxy → :8000; dev :5173, preview :4173
+│        ├─ index.html
+│        └─ src/
+│           ├─ main.tsx               # React root + TanStack Query provider
+│           ├─ App.tsx
+│           ├─ router.tsx             # /, /login, /signup, /dashboard
+│           ├─ pages/
+│           │  ├─ LoginPage.tsx       # POST /api/auth/logIn
+│           │  ├─ SignUpPage.tsx      # POST /api/auth/signUp
+│           │  └─ DashboardPage.tsx   # placeholder
+│           ├─ components/            # shared UI components (.gitkeep)
+│           ├─ hooks/                 # shared hooks (.gitkeep)
+│           ├─ store/                 # zustand stores (.gitkeep)
+│           └─ styles/
+│              └─ index.css
 │
 └─ packages/
    └─ shared/                         # @league/shared
