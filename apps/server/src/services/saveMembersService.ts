@@ -22,6 +22,7 @@ export async function listOfMembers(input: {
   return List;
 }
 
+
 export async function addMember(input: {
   saveId: string;
   userId: string;
@@ -70,7 +71,7 @@ export async function removeMember(input: {
 
 export async function enableAutoSim(input: {
   saveId: string;
-  userId: string;
+  userId: string;   
   autoSim: true;
 }): Promise<SaveMember> {
   const { saveId, userId, autoSim } = input;
