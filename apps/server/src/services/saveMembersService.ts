@@ -1,27 +1,10 @@
 import { PRESET_TEAM, type SaveMember } from "@league/shared";
 import { insertMember,listMembers,findMemberById,setTeam,deleteMember, setAutoSim } from "../db/queries/saveMembers.ts";
 import { ApiError } from "../utils/ApiError.ts";
-import { validateTeamClaim } from "../domain/validation.ts";
+import { validateCanJoin, validateTeamClaim } from "../domain/validation.ts";
 import { findSaveById,findCompetitionById } from "../db/queries/save.ts";
+import { listTeamIdsByNames } from "../db/queries/team.ts";
 
-export async function addMember(input:{
-    saveId:string,
-    userId:string,
-}):Promise<SaveMember|null>{
-
-    //check if the member is already in the save or not 
-        
-
-    const {saveId,userId} = input;
-   const memberInSave=await findMemberById(saveId,userId)
-
-   if(memberInSave!=null){
-    throw new ApiError(409,"Already in save")
-   }
-    const member=await insertMember(saveId,userId)
-
-    return member
-}
 
 
 
@@ -33,6 +16,31 @@ export async function listOfMembers(input:{
     const List:SaveMember[]= await listMembers(saveId)
 
     return List;
+}
+
+export async function addMember(input:{
+    saveId:string,
+    userId:string,
+}):Promise<SaveMember>{
+    const {saveId,userId}=input;
+
+    const save=await findSaveById(saveId);
+    if(save==null){
+        throw new ApiError(404,"Save doesnt exist");
+    }
+
+    const comp=await findCompetitionById(save.competitionId);
+    if(comp==null){
+        throw new ApiError(404,"Competition not found");
+    }
+
+    const members=await listMembers(saveId);
+    const rosterNames:string[]=PRESET_TEAM.filter((t)=>t.league===comp.name).map((t)=>t.name);
+    const roster=await listTeamIdsByNames(rosterNames);
+
+    validateCanJoin({save_status:save.status,userId,members,roster});
+
+    return insertMember(saveId,userId);
 }
 
 export async function removeMember(input:{
@@ -78,27 +86,27 @@ export async function ChooseTeam(input:{
     saveId:string,
     userId:string,
     teamId:string
-}){
-    const {saveId,userId,teamId}=input
+}):Promise<SaveMember>{
+    const {saveId,userId,teamId}=input;
 
-    const members=await listMembers(saveId)
-    //check if the member is already in the save or not before assigning the team to them 
-    const save=await findSaveById(saveId)
+    const save=await findSaveById(saveId);
     if(save==null){
-        throw new ApiError(404,"Save doesnt exist ")
-    }
-    const comp=await findCompetitionById(save.competitionId)
-    const rosterNames:string[]=PRESET_TEAM.filter((t)=>t.league==comp?.name).map(t=>t.name)
-    const memberInSave=await findMemberById(saveId,userId)
-
-    validateTeamClaim({saveStatus:save.status,userId:userId,teamId:teamId,members:members,roster:rosterNames})
-    if(memberInSave==null){
-        throw new ApiError(404,"Member is not in this save");
+        throw new ApiError(404,"Save doesnt exist");
     }
 
-    const TeamSet= await setTeam(saveId,userId,teamId)
+    const comp=await findCompetitionById(save.competitionId);
+    if(comp==null){
+        throw new ApiError(404,"Competition not found");
+    }
 
-    return TeamSet;
+    const members=await listMembers(saveId);
+    const rosterNames:string[]=PRESET_TEAM.filter((t)=>t.league===comp.name).map((t)=>t.name);
+    const roster=await listTeamIdsByNames(rosterNames);
+
+    validateTeamClaim({saveStatus:save.status,userId,teamId,members,roster});
+
+    return setTeam(saveId,userId,teamId);
 }
+
 
 
