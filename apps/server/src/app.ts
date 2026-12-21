@@ -5,7 +5,7 @@ import { query } from "./db/pool.ts";
 import { errorHandler } from "./middleware/errorhandler.ts";
 import authRouter from "./routes/auth.routes.ts";
 import savesRouter from "./routes/saves.routes.ts";
-import saveMemberRouter from "./routes/saveMember.routes.ts"
+import saveMemberRouter from "./routes/saveMember.routes.ts";
 const app: Express = express();
 app.use(express.json());
 app.use(cookieParser()); // parses the Cookie header into req.cookies
@@ -29,7 +29,7 @@ app.get("/", (req: Request, res: Response) => {
 //routes
 app.use("/auth", authRouter);
 app.use("/saves", savesRouter);
-app.use("/saveMember",saveMemberRouter)
+app.use("/saveMember", saveMemberRouter);
 app.use(errorHandler); //auth routes
 
 export default app;
