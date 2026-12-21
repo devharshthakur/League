@@ -11,7 +11,7 @@ export type RawSeasonCompetitionRow = {
   tiebreakers: Tiebreaker[];
 };
 
-function normalizeSeasonCompetitionRow(row: RawSeasonCompetitionRow) {
+function normalizeSeasonCompetitionRow(row: RawSeasonCompetitionRow):SeasonCompetition {
   return {
     seasonCompetitionId: row.seasoncompetitionid,
     seasonId: row.seasonid,

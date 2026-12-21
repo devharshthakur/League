@@ -10,7 +10,7 @@ export type RawSeasonTeamRow = {
   defenserating: number;
 };
 
-function normalizeSeasonTeamRow(row: RawSeasonTeamRow) {
+function normalizeSeasonTeamRow(row: RawSeasonTeamRow):SeasonTeam {
   return {
     seasonTeamId: row.seasonteamid,
     seasonCompetitionId: row.seasoncompetitionid,
@@ -58,7 +58,7 @@ export async function insertSeasonTeams(
         WHERE teamId = ANY($2::uuid[])
         RETURNING seasonTeamId,seasonCompetitionId,teamId,attackRating,midfieldRating,defenseRating`,
     [seasonCompetitionId, teamIds],
-  );
+  ); //change in the query as INSERT..SELECT will insert any rows that select returns 
 
   const rawRows = rows as RawSeasonTeamRow[];
   return rawRows.map(normalizeSeasonTeamRow);
