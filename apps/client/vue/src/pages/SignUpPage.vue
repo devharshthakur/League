@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { shallowRef } from "vue";
 
-const name = ref("");
-const email = ref("");
-const password = ref("");
+const name = shallowRef("");
+const email = shallowRef("");
+const password = shallowRef("");
 
-const successMessage = ref("");
-const errorMessage = ref("");
+const successMessage = shallowRef("");
+const errorMessage = shallowRef("");
 
 async function handleSubmit() {
   try {
