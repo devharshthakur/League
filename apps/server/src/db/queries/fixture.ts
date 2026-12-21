@@ -1,5 +1,6 @@
 import type { Fixture } from "@league/shared"
 import {query} from "../pool.ts"
+import {type  FixtureDraft } from "../../domain/schedularGenerator.ts"
 
 type RawFixtureRow={
     fixtureid:string,
@@ -23,3 +24,27 @@ function normalizeFixtureRow(row:RawFixtureRow):Fixture{
     }
 }
 
+
+export async function insertFixtures(seasonCompetitionId:string,drafts:readonly FixtureDraft[]):Promise<Fixture[]>{
+    
+    //if there are no fixtures return an empty array 
+    if(drafts.length==0){
+        return[]
+    }
+
+    const {rows} = await query(`INSERT INTO fixtures(seasonCompetitionId,homeTeamId,awayTeamId,leg,matchDay)
+        SELECT $1::uuid, h, a, l, m
+        FROM UNNEST($2::uuid[], $3::uuid[], $4::smallint[], $5::int[]) AS t(h, a, l, m)
+        RETURNING fixtureId,seasonCompetitionId,homeTeamId,awayTeamId,leg,matchDay,createdAt`,
+    [seasonCompetitionId,
+    drafts.map((d) => d.homeTeamId),
+      drafts.map((d) => d.awayTeamId),
+      drafts.map((d) => d.leg),
+      drafts.map((d) => d.matchday),
+    ])
+
+    const rawRows= rows as RawFixtureRow[];
+
+    return rawRows.map(normalizeFixtureRow);
+
+}
