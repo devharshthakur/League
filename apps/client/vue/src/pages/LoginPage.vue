@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { shallowRef } from "vue";
 import { useRouter } from "vue-router";
 
 type LoginResponse = {
@@ -8,11 +8,11 @@ type LoginResponse = {
 };
 
 const router = useRouter();
-const email = ref("");
-const password = ref("");
+const email = shallowRef("");
+const password = shallowRef("");
 
-const errorMessage = ref("");
-const successMessage = ref("");
+const errorMessage = shallowRef("");
+const successMessage = shallowRef("");
 
 async function handleSubmit() {
   try {
