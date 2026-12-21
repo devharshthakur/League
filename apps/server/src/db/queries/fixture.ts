@@ -4,7 +4,7 @@ import {type  FixtureDraft } from "../../domain/schedularGenerator.ts"
 
 type RawFixtureRow={
     fixtureid:string,
-    seasoncompetitonid:string,
+    seasoncompetitionid:string,
     hometeamid:string,
     awayteamid:string,
     leg:1 | 2| null,
@@ -15,7 +15,7 @@ type RawFixtureRow={
 function normalizeFixtureRow(row:RawFixtureRow):Fixture{
     return{
         fixtureId:row.fixtureid,
-        seasonCompetitionId:row.seasoncompetitonid,
+        seasonCompetitionId:row.seasoncompetitionid,
         homeTeamId:row.hometeamid,
         awayTeamId:row.awayteamid,
         leg:row.leg,
