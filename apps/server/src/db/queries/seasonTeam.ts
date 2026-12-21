@@ -10,7 +10,7 @@ export type RawSeasonTeamRow = {
   defenserating: number;
 };
 
-function normalizeSeasomTeamRow(row: RawSeasonTeamRow) {
+function normalizeSeasonTeamRow(row: RawSeasonTeamRow) {
   return {
     seasonTeamId: row.seasonteamid,
     seasonCompetitionId: row.seasoncompetitionid,
@@ -31,7 +31,7 @@ export async function insertSeasonTeam(
   const { rows } = await query(
     `INSERT INTO seasonTeam(seasonCompetitionId,teamId,attackRating,midfieldRating,defenseRating)
             VALUES($1,$2,$3,$4,$5)
-            RETURNING seasonTeamId,seasonCompetitionId,teamId,attakcRating,midfieldRating,defenseRating`,
+            RETURNING seasonTeamId,seasonCompetitionId,teamId,attackRating,midfieldRating,defenseRating`,
     [seasonCompetitionId, teamId, attackRating, midfieldRating, defenseRating],
   );
 
@@ -40,28 +40,49 @@ export async function insertSeasonTeam(
   if (!raw) {
     throw new Error("insertSeasonTeam: Didnt return any rows");
   }
-  return normalizeSeasomTeamRow(raw);
+  return normalizeSeasonTeamRow(raw);
+}
+
+export async function insertSeasonTeams(
+  seasonCompetitionId: string,
+  teamIds: string[],
+): Promise<SeasonTeam[]> {
+  if (teamIds.length === 0) {
+    return [];
+  }
+
+  const { rows } = await query(
+    `INSERT INTO seasonTeam(seasonCompetitionId,teamId,attackRating,midfieldRating,defenseRating)
+        SELECT $1::uuid,teamId,attackRating,midfieldRating,defenseRating
+        FROM team
+        WHERE teamId = ANY($2::uuid[])
+        RETURNING seasonTeamId,seasonCompetitionId,teamId,attackRating,midfieldRating,defenseRating`,
+    [seasonCompetitionId, teamIds],
+  );
+
+  const rawRows = rows as RawSeasonTeamRow[];
+  return rawRows.map(normalizeSeasonTeamRow);
 }
 
 export async function findSeasonTeamById(
   seasonTeamId: string,
 ): Promise<SeasonTeam | null> {
   const { rows } = await query(
-    `SELECT seasonTeamId,seasonCompetitionId,teamId,attakcRating,midfieldRating,defenseRating
+    `SELECT seasonTeamId,seasonCompetitionId,teamId,attackRating,midfieldRating,defenseRating
         FROM seasonTeam WHERE seasonTeamId=$1`,
     [seasonTeamId],
   );
 
-  const raw = rows[0] as RawSeasonTeamRow | null;
-  return raw ? normalizeSeasomTeamRow(raw) : null;
+  const raw = rows[0] as RawSeasonTeamRow | undefined;
+  return raw ? normalizeSeasonTeamRow(raw) : null;
 }
 
 //use FK to list seasonTeams
-export async function listSeasonTeamById(
+export async function listSeasonTeams(
   seasonCompetitionId: string,
 ): Promise<SeasonTeam[]> {
   const { rows } = await query(
-    `SELECT seasonTeamId,seasonCompetitionId,teamId,attakcRating,midfieldRating,defenseRating
+    `SELECT seasonTeamId,seasonCompetitionId,teamId,attackRating,midfieldRating,defenseRating
         FROM seasonTeam WHERE seasonCompetitionId=$1`,
     [seasonCompetitionId],
   );
@@ -71,5 +92,5 @@ export async function listSeasonTeamById(
     return [];
   }
 
-  return rawRows.map(normalizeSeasomTeamRow);
+  return rawRows.map(normalizeSeasonTeamRow);
 }
