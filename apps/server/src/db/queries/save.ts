@@ -143,6 +143,17 @@ export async function activateSave(
   return normalizeSaveRow(raw);
 }
 
+export async function listCompetitions(db: Db = pool): Promise<Competition[]> {
+  const { rows } = await db.query(
+    `SELECT competitionId,name,avatar,createdAt,ownerId
+        FROM competition
+        ORDER BY name ASC`,
+  );
+
+  const rawRows = rows as RawCompetitionRow[];
+  return rawRows.map(normalizeCompetitionId);
+}
+
 export async function findCompetitionById(
   competitionId: string,
 ): Promise<Competition | null> {
