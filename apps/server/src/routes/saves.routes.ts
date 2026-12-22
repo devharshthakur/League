@@ -1,20 +1,17 @@
 import { Router } from "express";
-import { createSave } from "../services/saveService";
+import { createSave, startSave } from "../services/saveService";
 import {
   saveInput,
-  saveIdInput,
-  type SaveIdInput,
-  type Save,
   type SaveInput,
   type JoinSaveInput,
   joinSaveInput,
+  startSaveInput,
+  type StartSaveInput,
 } from "@league/shared";
 import { requireAuth, type AuthRequest } from "../middleware/auth";
 import { validate } from "../middleware/validate";
 import type { Request, Response } from "express";
-import { findByInviteCode } from "../db/queries/save";
-import { ApiError } from "../utils/ApiError";
-import { addMember } from "../services/saveMembersService";
+import { joinSave } from "../services/saveMembersService";
 
 const router: Router = Router();
 
@@ -44,14 +41,21 @@ router.post(
     const { user } = req as AuthRequest;
     const { inviteCode } = req.body as JoinSaveInput;
 
-    const save = await findByInviteCode(inviteCode);
-    if (save == null) {
-      throw new ApiError(404, "Save not founf or not accepting members");
-    }
-
-    const member = await addMember({ saveId: save.saveId, userId: user.id });
+    const member = await joinSave({ inviteCode, userId: user.id });
     res.status(200).json({ member });
   },
 );
+
+router.post("/startSave",requireAuth,
+  validate(startSaveInput),
+  async (req:Request,res:Response)=>{
+    const{user}=req as AuthRequest;
+    const{saveId} =req.body as StartSaveInput
+
+    const result = await startSave({ saveId, actorUserId: user.id });
+
+    res.status(200).json(result);
+  }
+)
 
 export default router;

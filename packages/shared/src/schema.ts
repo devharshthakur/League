@@ -43,6 +43,8 @@ export const removedUserInput=saveIdInput.extend({
     targetUserId:z.uuid()
 })
 
+export const startSaveInput=saveIdInput
+
 
 export const inviteCode=z
 .string()
@@ -67,4 +69,5 @@ export type SaveIdInput=z.infer<typeof saveIdInput>;
 export type AutoSimInput=z.infer<typeof autoSimInput>;
 export type JoinSaveInput=z.infer<typeof joinSaveInput>;
 export type RemovedUserInput=z.infer<typeof removedUserInput>;
+export type StartSaveInput=z.infer<typeof startSaveInput>
 

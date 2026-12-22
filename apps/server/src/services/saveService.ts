@@ -1,6 +1,5 @@
 import {
   insertSave,
-  findByInviteCode,
   listInviteCodes,
   findSaveById,
   activateSave,
@@ -11,18 +10,15 @@ import { addEvent } from "../db/queries/saveEvent";
 import { randomBytes, randomInt } from "node:crypto";
 import type { Save } from "@league/shared";
 import { DEFAULT_POINTS_DRAW, DEFAULT_POINTS_LOSS, DEFAULT_POINTS_WIN, INVITE_CODE_ALPHABET, INVITE_CODE_LENGTH, PRESET_TEAM, TIEBREAKERS } from "@league/shared";
-import { humanTeamIds } from "../domain/saveAdvance";
 import { doubleRoundRobin } from "../domain/schedularGenerator";
 import { pool } from "../db/pool.ts";
 import { insertSeason } from "../db/queries/season";
 import { insertSeasonCompetition } from "../db/queries/seasonCompetition.ts";
 import { ApiError } from "../utils/ApiError.ts";
-import { insertSeasonTeams, listSeasonTeams } from "../db/queries/seasonTeam.ts";
+import { insertSeasonTeams } from "../db/queries/seasonTeam.ts";
 import { insertFixtures } from "../db/queries/fixture.ts";
-import { Client } from "pg";
-import { release } from "node:os";
 import { assertStatusTransition, validateCanStart, validateRosterSize } from "../domain/validation.ts";
-import { findMemberById, listMembers } from "../db/queries/saveMembers.ts";
+import { listMembers } from "../db/queries/saveMembers.ts";
 import { listTeamIdsByNames } from "../db/queries/team.ts";
 
 
@@ -50,6 +46,12 @@ export async function createSave(input: {
   name: string;
 }): Promise<Save> {
   const { hostUserId, competitionId, name } = input;
+
+  const competition = await findCompetitionById(competitionId);
+  if (competition == null) {
+    throw new ApiError(404, "Competition not found");
+  }
+
   const ExistingInviteCode = await listInviteCodes();
   const inviteCode = generateInviteCode(ExistingInviteCode);
   const rngSeed = randomBytes(16).toString("hex");
