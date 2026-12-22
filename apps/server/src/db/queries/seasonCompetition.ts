@@ -50,6 +50,22 @@ export async function insertSeasonCompetition(
   return normalizeSeasonCompetitionRow(raw);
 }
 
+export async function findSeasonCompetition(
+  seasonId: string,
+  competitionId: string,
+  db: Db = pool,
+): Promise<SeasonCompetition | null> {
+  const { rows } = await db.query(
+    `SELECT seasonCompetitionId,seasonId,competitionId,pointsWin,pointsLoss,pointsDraw,tiebreakers
+        FROM seasonCompetition
+        WHERE seasonId=$1 AND competitionId=$2`,
+    [seasonId, competitionId],
+  );
+
+  const raw = rows[0] as RawSeasonCompetitionRow | undefined;
+  return raw ? normalizeSeasonCompetitionRow(raw) : null;
+}
+
 export async function findSeasonCompetitionById(
   seasonCompetitionId: string,
 ): Promise<SeasonCompetition | null> {
