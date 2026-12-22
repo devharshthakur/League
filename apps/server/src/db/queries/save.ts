@@ -158,3 +158,20 @@ export async function findCompetitionById(
   return raw ? normalizeCompetitionId(raw) : null;
 }
 
+export async function listSavesForUser(hostUserId:string):Promise<Save[]>{
+  const {rows}= await query(`SELECTsaveId, competitionId, hostUserId, number, name, 
+    mode, inviteCode, status, rngSeed, createdAt, currentSeasonId
+    FROM save
+    WHERE hostUserId=$1`,
+  [hostUserId])
+
+  const rawRows= rows as RawSaveRow[]
+
+  if(rawRows.length==0){
+    return []
+  }
+
+  return rawRows.map(normalizeSaveRow)
+}
+
+

@@ -4,6 +4,7 @@ import {
   findSaveById,
   activateSave,
   findCompetitionById,
+  listSavesForUser,
 } from "../db/queries/save";
 
 import { addEvent } from "../db/queries/saveEvent";
@@ -143,3 +144,17 @@ validateRosterSize(roster);
     client.release();
   }
 }
+
+export async function listSaves(input:{
+  hostUserId:string
+}){
+   const {hostUserId}=input;
+
+   const saves=await listSavesForUser(hostUserId)
+
+   if(saves.length==0){
+    throw new ApiError(404,"No saves found for the userId")
+   }
+}
+
+
