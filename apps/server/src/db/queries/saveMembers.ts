@@ -52,6 +52,8 @@ export async function listMembers(saveId: string): Promise<SaveMember[]> {
   return rawRows.map(normalizeSaveMember); //on every row of rawRows apply normalize function on it
 }
 
+
+//this function will list all the members/users in that save
 export async function listMembersWithUsers(
   saveId: string,
   db: Db = pool,
