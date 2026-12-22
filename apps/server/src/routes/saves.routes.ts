@@ -3,6 +3,7 @@ import { createSave, getSaveDetail, getSaveTeams, startSave } from "../services/
 import {
   saveInput,
   saveIdInput,
+  type SaveIdInput,
   type SaveInput,
   type JoinSaveInput,
   joinSaveInput,
@@ -10,10 +11,9 @@ import {
   type StartSaveInput,
 } from "@league/shared";
 import { requireAuth, type AuthRequest } from "../middleware/auth";
-import { validate } from "../middleware/validate";
+import { validate, validateParams } from "../middleware/validate";
 import type { Request, Response } from "express";
 import { joinSave } from "../services/saveMembersService";
-import { ApiError } from "../utils/ApiError";
 
 const router: Router = Router();
 
@@ -63,15 +63,13 @@ router.post("/startSave",requireAuth,
 router.get(
   "/:saveId/teams",
   requireAuth,
+  validateParams(saveIdInput),
   async (req: Request, res: Response) => {
     const { user } = req as AuthRequest;
-    const parsed = saveIdInput.safeParse(req.params);
-    if (!parsed.success) {
-      throw new ApiError(400, "Invalid saveId");
-    }
+    const { saveId } = req.params as SaveIdInput;
 
     const result = await getSaveTeams({
-      saveId: parsed.data.saveId,
+      saveId,
       userId: user.id,
     });
 
@@ -82,15 +80,13 @@ router.get(
 router.get(
   "/:saveId",
   requireAuth,
+  validateParams(saveIdInput),
   async (req: Request, res: Response) => {
     const { user } = req as AuthRequest;
-    const parsed = saveIdInput.safeParse(req.params);
-    if (!parsed.success) {
-      throw new ApiError(400, "Invalid saveId");
-    }
+    const { saveId } = req.params as SaveIdInput;
 
     const detail = await getSaveDetail({
-      saveId: parsed.data.saveId,
+      saveId,
       userId: user.id,
     });
 
