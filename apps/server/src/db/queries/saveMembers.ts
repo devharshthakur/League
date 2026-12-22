@@ -1,5 +1,5 @@
-import { query } from "../pool.ts";
-import type { member_status, SaveMember } from "@league/shared";
+import { pool, query, type Db } from "../pool.ts";
+import type { member_status, SaveMember, SaveMemberWithUser } from "@league/shared";
 
 type RawSaveMemberRow = {
   savememberid: string;
@@ -50,6 +50,27 @@ export async function listMembers(saveId: string): Promise<SaveMember[]> {
 
   const rawRows = rows as RawSaveMemberRow[];
   return rawRows.map(normalizeSaveMember); //on every row of rawRows apply normalize function on it
+}
+
+export async function listMembersWithUsers(
+  saveId: string,
+  db: Db = pool,
+): Promise<SaveMemberWithUser[]> {
+  const { rows } = await db.query(
+    `SELECT m.saveMemberId,m.saveId,m.userId,m.teamId,m.autoSim,m.status,m.joinedAt,
+            u.name AS username
+       FROM saveMember m
+       JOIN users u ON u.userId = m.userId
+      WHERE m.saveId = $1
+      ORDER BY m.joinedAt ASC`,
+    [saveId],
+  );
+
+  const rawRows = rows as (RawSaveMemberRow & { username: string })[];
+  return rawRows.map((row) => ({
+    ...normalizeSaveMember(row),
+    userName: row.username,
+  }));
 }
 
 export async function findMemberById(
