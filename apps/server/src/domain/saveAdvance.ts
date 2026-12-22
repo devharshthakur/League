@@ -9,15 +9,16 @@ export type AdvanceFixture = {
 
 type AdvanceMember = Pick<SaveMember, "teamId" | "status" | "autoSim">;
 
-//adding team ids of human players in the lobby
+//adding team ids of active human players who have not enabled autoSim
 export function humanTeamIds(members: readonly AdvanceMember[]): Set<string> {
   const ids = new Set<string>();
   for (let i = 0; i < members.length; i++) {
-    if (members[i]?.status == "active" && members[i]?.teamId != null) {
-      const memberTeamId = members[i]?.teamId;
-      if (memberTeamId == null) continue;
-      ids.add(memberTeamId);
+    const member = members[i];
+    if (member == null) continue;
+    if (member.status !== "active" || member.teamId == null || member.autoSim) {
+      continue;
     }
+    ids.add(member.teamId);
   }
   return ids;
 }
