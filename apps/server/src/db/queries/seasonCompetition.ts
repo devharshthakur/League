@@ -31,7 +31,7 @@ export async function insertSeasonCompetition(
   pointsWin: number,
   pointsLoss: number,
   pointsDraw: number,
-  tiebreakers: Tiebreaker[],
+  tiebreakers: readonly Tiebreaker[],
   db: Db = pool,
 ): Promise<SeasonCompetition> {
   const { rows } = await db.query(
