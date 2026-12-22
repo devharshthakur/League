@@ -1,5 +1,5 @@
 import type { SeasonCompetition, Tiebreaker } from "@league/shared";
-import { pool, query, type Db } from "../pool.ts";
+import { pool, type Db } from "../pool.ts";
 
 export type RawSeasonCompetitionRow = {
   seasoncompetitionid: string;
@@ -68,8 +68,9 @@ export async function findSeasonCompetition(
 
 export async function findSeasonCompetitionById(
   seasonCompetitionId: string,
+  db: Db = pool,
 ): Promise<SeasonCompetition | null> {
-  const { rows } = await query(
+  const { rows } = await db.query(
     `SELECT seasonCompetitionId,seasonId,competitionId,pointsWin,pointsLoss,pointsDraw,tieBreakers
         FROM seasonCompetition WHERE seasonCompetitionId=$1`,
     [seasonCompetitionId],
