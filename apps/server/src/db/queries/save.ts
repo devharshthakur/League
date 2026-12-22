@@ -109,8 +109,8 @@ export async function listInviteCodes(): Promise<Set<string>> {
   return new Set(rows.map((row) => (row as { invitecode: string }).invitecode));
 }
 
-export async function findSaveById(saveId: string): Promise<Save | null> {
-  const { rows } = await query(
+export async function findSaveById(saveId: string, db:Db=pool): Promise<Save | null> {
+  const { rows } = await db.query(
     `SELECT saveId, competitionId, hostUserId, number, name, mode,
      inviteCode, status, rngSeed, createdAt, currentSeasonId
      FROM save WHERE saveId=$1`,
