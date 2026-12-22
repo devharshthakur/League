@@ -21,31 +21,9 @@ function normalizeSeasonTeamRow(row: RawSeasonTeamRow): SeasonTeam {
   };
 }
 
-export async function insertSeasonTeam(
-  seasonCompetitionId: string,
-  teamId: string,
-  attackRating: number,
-  midfieldRating: number,
-  defenseRating: number,
-): Promise<SeasonTeam> {
-  const { rows } = await query(
-    `INSERT INTO seasonTeam(seasonCompetitionId,teamId,attackRating,midfieldRating,defenseRating)
-            VALUES($1,$2,$3,$4,$5)
-            RETURNING seasonTeamId,seasonCompetitionId,teamId,attackRating,midfieldRating,defenseRating`,
-    [seasonCompetitionId, teamId, attackRating, midfieldRating, defenseRating],
-  );
-
-  const raw = rows[0] as RawSeasonTeamRow | undefined;
-
-  if (!raw) {
-    throw new Error("insertSeasonTeam: Didnt return any rows");
-  }
-  return normalizeSeasonTeamRow(raw);
-}
-
 export async function insertSeasonTeams(
   seasonCompetitionId: string,
-  teamIds: string[],
+  teamIds: readonly string[],
   db: Db = pool,
 ): Promise<SeasonTeam[]> {
   if (teamIds.length === 0) {
