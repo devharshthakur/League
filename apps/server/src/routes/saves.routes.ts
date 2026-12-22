@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createSave, getSaveDetail, getSaveTeams, startSave } from "../services/saveService";
+import { createSave, getSaveDetail, getSaveTeams, listSaves, startSave } from "../services/saveService";
 import {
   saveInput,
   saveIdInput,
@@ -66,6 +66,12 @@ router.post("/startSave",requireAuth,
 )
 
 
+
+router.get("/", requireAuth, async (req: Request, res: Response) => {
+  const { user } = req as AuthRequest;
+  const saves = await listSaves({ userId: user.id });
+  res.status(200).json({ saves });
+});
 
 router.get(
   "/:saveId/fixtures",

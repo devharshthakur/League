@@ -240,16 +240,11 @@ export async function getSaveTeams(input: {
   };
 }
 
-export async function listSaves(input:{
-  hostUserId:string
-}){
-   const {hostUserId}=input;
-
-   const saves=await listSavesForUser(hostUserId)
-
-   if(saves.length==0){
-    throw new ApiError(404,"No saves found for the userId")
-   }
+export async function listSaves(input: {
+  userId: string;
+}): Promise<Save[]> {
+  const { userId } = input;
+  return listSavesForUser(userId);
 }
 
 
