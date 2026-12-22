@@ -9,18 +9,20 @@ import {
 
 import { addEvent } from "../db/queries/saveEvent";
 import { randomBytes, randomInt } from "node:crypto";
-import type { Save } from "@league/shared";
+import type { RosterTeam, Save, SaveMemberWithUser } from "@league/shared";
 import { DEFAULT_POINTS_DRAW, DEFAULT_POINTS_LOSS, DEFAULT_POINTS_WIN, INVITE_CODE_ALPHABET, INVITE_CODE_LENGTH, PRESET_TEAM, TIEBREAKERS } from "@league/shared";
+import { humanTeamIds, waitingOn as getWaitingOn, type AdvanceFixture } from "../domain/saveAdvance";
 import { doubleRoundRobin } from "../domain/schedularGenerator";
 import { pool } from "../db/pool.ts";
-import { insertSeason } from "../db/queries/season";
-import { insertSeasonCompetition } from "../db/queries/seasonCompetition.ts";
+import { findSeasonById, insertSeason } from "../db/queries/season";
+import { findSeasonCompetition, insertSeasonCompetition } from "../db/queries/seasonCompetition.ts";
 import { ApiError } from "../utils/ApiError.ts";
 import { insertSeasonTeams } from "../db/queries/seasonTeam.ts";
-import { insertFixtures } from "../db/queries/fixture.ts";
+import { insertFixtures, listFixtures } from "../db/queries/fixture.ts";
+import { listResultsBySeasonCompetition } from "../db/queries/result.ts";
 import { assertStatusTransition, validateCanStart, validateRosterSize } from "../domain/validation.ts";
-import { listMembers } from "../db/queries/saveMembers.ts";
-import { listTeamIdsByNames } from "../db/queries/team.ts";
+import { findMemberById, listMembers, listMembersWithUsers } from "../db/queries/saveMembers.ts";
+import { listTeamIdsByNames, listTeamsByNames } from "../db/queries/team.ts";
 
 
 
@@ -143,6 +145,99 @@ validateRosterSize(roster);
   } finally {
     client.release();
   }
+}
+
+export async function getSaveDetail(input: {
+  saveId: string;
+  userId: string;
+}) {
+  const { saveId, userId } = input;
+
+  const save = await findSaveById(saveId);
+  if (save == null) throw new ApiError(404, "Save not found");
+
+  const actor = await findMemberById(saveId, userId);
+  if (actor == null || actor.status !== "active") {
+    throw new ApiError(403, "You are not a member of this save");
+  }
+
+  const competition = await findCompetitionById(save.competitionId);
+  if (competition == null) throw new ApiError(404, "Competition not found");
+
+  const members = await listMembersWithUsers(saveId);
+
+  const currentSeason =
+    save.currentSeasonId == null
+      ? null
+      : await findSeasonById(save.currentSeasonId);
+
+  let waiting: AdvanceFixture[] = [];
+
+  if (save.status === "active" && currentSeason != null) {
+    const sc = await findSeasonCompetition(
+      currentSeason.seasonId,
+      save.competitionId,
+    );
+
+    if (sc != null) {
+      const fixtures = await listFixtures(sc.seasonCompetitionId);
+      const results = await listResultsBySeasonCompetition(sc.seasonCompetitionId);
+
+      const resolvedFixtureIds = new Set(results.map((r) => r.fixtureId));
+      const humanIds = humanTeamIds(members);
+
+      waiting = getWaitingOn(fixtures, humanIds, resolvedFixtureIds);
+    }
+  }
+
+  return { save, competition, members, currentSeason, waitingOn: waiting };
+}
+
+export async function getSaveTeams(input: {
+  saveId: string;
+  userId: string;
+}) {
+  const { saveId, userId } = input;
+
+  const save = await findSaveById(saveId);
+  if (save == null) throw new ApiError(404, "Save not found");
+
+  const actor = await findMemberById(saveId, userId);
+  if (actor == null || actor.status !== "active") {
+    throw new ApiError(403, "You are not a member of this save");
+  }
+
+  const competition = await findCompetitionById(save.competitionId);
+  if (competition == null) throw new ApiError(404, "Competition not found");
+
+  const rosterNames = PRESET_TEAM
+    .filter((t) => t.league === competition.name)
+    .map((t) => t.name);
+
+  const teams = await listTeamsByNames(rosterNames);
+  const members = await listMembersWithUsers(saveId);
+
+  const claimers = new Map<string, SaveMemberWithUser>();
+  for (const m of members) {
+    if (m.status === "active" && m.teamId != null) {
+      claimers.set(m.teamId, m);
+    }
+  }
+
+  const roster: RosterTeam[] = teams.map((team) => {
+    const claimer = claimers.get(team.teamId);
+    return {
+      ...team,
+      claimedByUserId: claimer?.userId ?? null,
+      claimedByUserName: claimer?.userName ?? null,
+    };
+  });
+
+  return {
+    saveId,
+    saveStatus: save.status,
+    teams: roster,
+  };
 }
 
 export async function listSaves(input:{
