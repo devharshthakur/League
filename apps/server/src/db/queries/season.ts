@@ -29,7 +29,7 @@ export async function insertSeason(
     WHERE saveId=$1
   )
     INSERT INTO season(saveId,number,label)
-    SELECT $1 ,next.number,'Season' ||next.number
+    SELECT $1 ,next.number,'Season ' ||next.number
     FROM next 
         RETURNING seasonId,saveId,number,label`,
     [saveId],
