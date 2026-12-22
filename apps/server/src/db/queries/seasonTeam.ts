@@ -59,8 +59,9 @@ export async function findSeasonTeamById(
 //use FK to list seasonTeams
 export async function listSeasonTeams(
   seasonCompetitionId: string,
+  db: Db = pool,
 ): Promise<SeasonTeam[]> {
-  const { rows } = await query(
+  const { rows } = await db.query(
     `SELECT seasonTeamId,seasonCompetitionId,teamId,attackRating,midfieldRating,defenseRating
         FROM seasonTeam WHERE seasonCompetitionId=$1`,
     [seasonCompetitionId],
