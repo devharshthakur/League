@@ -139,3 +139,33 @@ export interface StandingRow{
     loss:number;
     draw:number;
 }
+
+export interface FixtureWithResult extends Fixture{
+    homeTeamName:string;
+    awayTeamName:string;
+    result:Result | null;
+}
+
+export interface SaveFixturesResponse{
+    saveId:string;
+    seasonId:string | null;
+    seasonCompetitionId:string | null;
+    fixtures:FixtureWithResult[];
+}
+
+export interface StandingsResponse{
+    saveId:string;
+    seasonId:string | null;
+    seasonCompetitionId:string | null;
+    standings:StandingRow[];
+}
+
+export interface EnterResultResponse{
+    result:Result;
+    simulated:Result[];
+}
+
+export interface ForceSimResponse{
+    matchday:number;
+    simulated:Result[];
+}

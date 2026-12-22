@@ -9,11 +9,16 @@ import {
   joinSaveInput,
   startSaveInput,
   type StartSaveInput,
+  forceSimInput,
+  type ForceSimInput,
 } from "@league/shared";
 import { requireAuth, type AuthRequest } from "../middleware/auth";
 import { validate, validateParams } from "../middleware/validate";
 import type { Request, Response } from "express";
 import { joinSave } from "../services/saveMembersService";
+import { listSaveFixtures } from "../services/fixtureService";
+import { getStandings } from "../services/standingsService";
+import { forceSimMatchday } from "../services/resultService";
 
 const router: Router = Router();
 
@@ -59,6 +64,60 @@ router.post("/startSave",requireAuth,
     res.status(200).json(result);
   }
 )
+
+
+
+router.get(
+  "/:saveId/fixtures",
+  requireAuth,
+  validateParams(saveIdInput),
+  async (req: Request, res: Response) => {
+    const { user } = req as AuthRequest;
+    const { saveId } = req.params as SaveIdInput;
+
+    const result = await listSaveFixtures({
+      saveId,
+      userId: user.id,
+    });
+
+    res.status(200).json(result);
+  },
+);
+
+router.get(
+  "/:saveId/standings",
+  requireAuth,
+  validateParams(saveIdInput),
+  async (req: Request, res: Response) => {
+    const { user } = req as AuthRequest;
+    const { saveId } = req.params as SaveIdInput;
+
+    const result = await getStandings({
+      saveId,
+      userId: user.id,
+    });
+
+    res.status(200).json(result);
+  },
+);
+
+router.post(
+  "/:saveId/matchdays/:n/force-sim",
+  requireAuth,
+  validateParams(forceSimInput),
+  async (req: Request, res: Response) => {
+    const { user } = req as AuthRequest;
+    const { saveId, n } = req.params as unknown as ForceSimInput;
+
+    const result = await forceSimMatchday({
+      saveId,
+      matchday: n,
+      actorUserId: user.id,
+    });
+
+    res.status(200).json(result);
+  },
+);
 
 router.get(
   "/:saveId/teams",

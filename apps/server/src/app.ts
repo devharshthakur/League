@@ -7,6 +7,7 @@ import authRouter from "./routes/auth.routes.ts";
 import savesRouter from "./routes/saves.routes.ts";
 import saveMemberRouter from "./routes/saveMember.routes.ts";
 import competitionRouter from "./routes/competition.routes.ts";
+import fixturesRouter from "./routes/fixtures.routes.ts";
 const app: Express = express();
 app.use(express.json());
 app.use(cookieParser()); // parses the Cookie header into req.cookies
@@ -32,6 +33,7 @@ app.use("/auth", authRouter);
 app.use("/saves", savesRouter);
 app.use("/saveMember", saveMemberRouter);
 app.use("/competitions", competitionRouter);
+app.use("/fixtures", fixturesRouter);
 app.use(errorHandler); //auth routes
 
 export default app;

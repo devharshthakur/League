@@ -24,6 +24,10 @@ export const resultInput=z.object({
     awayGoals:z.number().int().min(0),
 })
 
+export const fixtureIdInput=z.object({
+    fixtureId:z.uuid()
+})
+
 
 
 export const saveIdInput=z.object({
@@ -45,6 +49,10 @@ export const removedUserInput=saveIdInput.extend({
 
 export const startSaveInput=saveIdInput
 
+export const forceSimInput=saveIdInput.extend({
+    n:z.coerce.number().int().min(1)
+})
+
 
 export const inviteCode=z
 .string()
@@ -64,10 +72,12 @@ export type LogInInput= z.infer<typeof logInInput>;
 export type SignUpInput=z.infer<typeof signUpInput>;
 export type SaveInput = z.infer<typeof saveInput>;
 export type ResultInput=z.infer<typeof resultInput>;
+export type FixtureIdInput=z.infer<typeof fixtureIdInput>;
 export type TeamPickInput=z.infer<typeof teamPickInput>;
 export type SaveIdInput=z.infer<typeof saveIdInput>;
 export type AutoSimInput=z.infer<typeof autoSimInput>;
 export type JoinSaveInput=z.infer<typeof joinSaveInput>;
 export type RemovedUserInput=z.infer<typeof removedUserInput>;
-export type StartSaveInput=z.infer<typeof startSaveInput>
+export type StartSaveInput=z.infer<typeof startSaveInput>;
+export type ForceSimInput=z.infer<typeof forceSimInput>;
 
