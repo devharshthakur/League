@@ -1,5 +1,5 @@
 import type { JsonValue } from "@league/shared";
-import { query } from "../pool.ts";
+import { pool, query, type Db } from "../pool.ts";
 import type { SaveEvent } from "@league/shared";
 
 type RawSaveEventRow = {
@@ -27,8 +27,9 @@ export async function addEvent(
   actorUserId: string | null,
   type: string,
   payload: JsonValue,
+  db: Db = pool,
 ): Promise<SaveEvent> {
-  const { rows } = await query(
+  const { rows } = await db.query(
     `INSERT INTO saveEvent(saveId,actorUserId,type,payload)
         VALUES($1,$2,$3,$4)
         RETURNING saveEventId,saveId,actorUserId,type,payload,createdAt

@@ -1,5 +1,5 @@
 import type { Fixture } from "@league/shared";
-import { query } from "../pool.ts";
+import { pool, query, type Db } from "../pool.ts";
 import { type FixtureDraft } from "../../domain/schedularGenerator.ts";
 
 type RawFixtureRow = {
@@ -27,13 +27,14 @@ function normalizeFixtureRow(row: RawFixtureRow): Fixture {
 export async function insertFixtures(
   seasonCompetitionId: string,
   drafts: readonly FixtureDraft[],
+  db: Db = pool,
 ): Promise<Fixture[]> {
   //if there are no fixtures return an empty array
   if (drafts.length == 0) {
     return [];
   }
 
-  const { rows } = await query(
+  const { rows } = await db.query(
     `INSERT INTO fixtures(seasonCompetitionId,homeTeamId,awayTeamId,leg,matchDay)
         SELECT $1::uuid, h, a, l, m
         FROM UNNEST($2::uuid[], $3::uuid[], $4::smallint[], $5::int[]) AS t(h, a, l, m)
@@ -57,7 +58,7 @@ export async function findFixtureById(
 ): Promise<Fixture | null> {
   const { rows } = await query(
     `SELECT fixtureId,seasonCompetitionId,homeTeamId,awayTeamId,leg,matchDay,createdAt
-        FROM fixture WHERE fixtureId=$1`,
+        FROM fixtures WHERE fixtureId=$1`,
     [fixtureId],
   );
 
@@ -70,8 +71,8 @@ export async function listFixtures(
   seasonCompetitionId: string,
 ): Promise<Fixture[]> {
   const { rows } = await query(
-    `SELECT fixtureId,seasonCompetitionId,homeTeamId,awayTeamId,leg,matchDay
-        FROM fixture WHERE seasonCompetitionId=$1`,
+    `SELECT fixtureId,seasonCompetitionId,homeTeamId,awayTeamId,leg,matchDay,createdAt
+        FROM fixtures WHERE seasonCompetitionId=$1`,
     [seasonCompetitionId],
   );
 
@@ -83,3 +84,4 @@ export async function listFixtures(
 
   return rawRows.map(normalizeFixtureRow);
 }
+

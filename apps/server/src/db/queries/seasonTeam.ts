@@ -1,5 +1,5 @@
 import type { SeasonTeam } from "@league/shared";
-import { query } from "../pool.ts";
+import { pool, query, type Db } from "../pool.ts";
 
 export type RawSeasonTeamRow = {
   seasonteamid: string;
@@ -46,12 +46,13 @@ export async function insertSeasonTeam(
 export async function insertSeasonTeams(
   seasonCompetitionId: string,
   teamIds: string[],
+  db: Db = pool,
 ): Promise<SeasonTeam[]> {
   if (teamIds.length === 0) {
     return [];
   }
 
-  const { rows } = await query(
+  const { rows } = await db.query(
     `INSERT INTO seasonTeam(seasonCompetitionId,teamId,attackRating,midfieldRating,defenseRating)
         SELECT $1::uuid,teamId,attackRating,midfieldRating,defenseRating
         FROM team

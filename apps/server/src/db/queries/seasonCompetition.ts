@@ -1,5 +1,5 @@
 import type { SeasonCompetition, Tiebreaker } from "@league/shared";
-import { query } from "../pool.ts";
+import { pool, query, type Db } from "../pool.ts";
 
 export type RawSeasonCompetitionRow = {
   seasoncompetitionid: string;
@@ -32,8 +32,9 @@ export async function insertSeasonCompetition(
   pointsLoss: number,
   pointsDraw: number,
   tiebreakers: Tiebreaker[],
+  db: Db = pool,
 ): Promise<SeasonCompetition> {
-  const { rows } = await query(
+  const { rows } = await db.query(
     `INSERT INTO seasonCompetition(seasonId,competitionId,pointsWin,pointsLoss,pointsDraw,tieBreakers)
         VALUES($1,$2,$3,$4,$5,$6::tiebreakers_rule[])
         RETURNING seasonCompetitionId,seasonId,competitionId,pointsWin,pointsLoss,pointsDraw,tiebreakers`,

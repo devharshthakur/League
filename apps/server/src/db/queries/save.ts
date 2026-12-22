@@ -1,4 +1,4 @@
-import { pool, query } from "../pool.ts";
+import { pool, query, type Db } from "../pool.ts";
 import type { save_status, modes } from "@league/shared";
 import type { Save, Competition } from "@league/shared";
 
@@ -120,6 +120,26 @@ export async function findSaveById(saveId: string): Promise<Save | null> {
   const raw = rows[0] as RawSaveRow | null;
 
   return raw ? normalizeSaveRow(raw) : null;
+}
+
+export async function activateSave(
+  saveId: string,
+  currentSeasonId: string,
+  db: Db = pool,
+): Promise<Save> {
+  const { rows } = await db.query(
+    `UPDATE save SET status='active', currentSeasonId=$2
+     WHERE saveId=$1
+     RETURNING saveId,competitionId,hostUserId,number,name,mode,inviteCode,status,rngSeed,createdAt,currentSeasonId`,
+    [saveId, currentSeasonId],
+  );
+
+  const raw = rows[0] as RawSaveRow | undefined;
+  if (!raw) {
+    throw new Error("activateSave: UPDATE returned no row");
+  }
+
+  return normalizeSaveRow(raw);
 }
 
 export async function findCompetitionById(
