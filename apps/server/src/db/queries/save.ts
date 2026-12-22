@@ -122,6 +122,7 @@ export async function findSaveById(saveId: string): Promise<Save | null> {
   return raw ? normalizeSaveRow(raw) : null;
 }
 
+//activate save and set the save status active 
 export async function activateSave(
   saveId: string,
   currentSeasonId: string,
@@ -156,3 +157,4 @@ export async function findCompetitionById(
 
   return raw ? normalizeCompetitionId(raw) : null;
 }
+
