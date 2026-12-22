@@ -20,3 +20,22 @@ export function validate(schema: ZodType) {
     next();
   };
 }
+
+export function validateParams(schema: ZodType) {
+  return function validateParamsMiddleware(
+    req: Request,
+    _res: Response,
+    next: NextFunction,
+  ): void {
+    const result = schema.safeParse(req.params);
+
+    if (!result.success) {
+      return next(
+        new ApiError(400, "Invalid request params", result.error.issues),
+      );
+    }
+
+    req.params = result.data as typeof req.params;
+    next();
+  };
+}
