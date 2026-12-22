@@ -8,12 +8,10 @@ import { ApiError } from "../utils/ApiError";
 
 export async function createSeason(input: {
   saveId: string;
-  number: number;
-  label: string;
 }): Promise<Season> {
-  const { saveId, number, label } = input;
+  const { saveId } = input;
 
-  return await insertSeason(saveId, number, label);
+  return await insertSeason(saveId);
 }
 
 export async function listSeasons(input: {

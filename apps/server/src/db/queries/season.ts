@@ -19,15 +19,20 @@ function normalizeSeasonRow(row: RawSeasonRow): Season {
 
 export async function insertSeason(
   saveId: string,
-  number: number,
-  label: string,
   db: Db = pool,
 ): Promise<Season> {
   const { rows } = await db.query(
-    `INSERT INTO season(saveId,number,label)
-        VALUES($1,$2,$3)
+    `
+    WITH next as(
+    SELECT COALESCE(MAX(number),0) +1 as number
+    FROM season 
+    WHERE saveId=$1
+  )
+    INSERT INTO season(saveId,number,label)
+    SELECT $1 ,next.number,'Season' ||next.number
+    FROM next 
         RETURNING seasonId,saveId,number,label`,
-    [saveId, number, label],
+    [saveId],
   );
 
   const raw = rows[0] as RawSeasonRow | undefined;
