@@ -6,6 +6,7 @@ import { errorHandler } from "./middleware/errorhandler.ts";
 import authRouter from "./routes/auth.routes.ts";
 import savesRouter from "./routes/saves.routes.ts";
 import saveMemberRouter from "./routes/saveMember.routes.ts";
+import competitionRouter from "./routes/competition.routes.ts";
 const app: Express = express();
 app.use(express.json());
 app.use(cookieParser()); // parses the Cookie header into req.cookies
@@ -30,6 +31,7 @@ app.get("/", (req: Request, res: Response) => {
 app.use("/auth", authRouter);
 app.use("/saves", savesRouter);
 app.use("/saveMember", saveMemberRouter);
+app.use("/competitions", competitionRouter);
 app.use(errorHandler); //auth routes
 
 export default app;
