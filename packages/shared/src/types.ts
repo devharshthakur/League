@@ -37,6 +37,10 @@ export interface SaveMember{
     joinedAt:string;
 }
 
+export interface SaveMemberWithUser extends SaveMember {
+    userName:string;
+}
+
 export interface SaveEvent{
     saveEventId:string; //PK
     saveId:string; //FK
@@ -93,6 +97,11 @@ export interface Team{
     attackRating:number;
     midfieldRating:number;
     defenseRating:number;
+}
+
+export interface RosterTeam extends Team {
+    claimedByUserId:string | null;
+    claimedByUserName:string | null;
 }
 
 export interface Fixture{
