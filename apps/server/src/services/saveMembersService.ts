@@ -9,7 +9,11 @@ import {
 } from "../db/queries/saveMembers.ts";
 import { ApiError } from "../utils/ApiError.ts";
 import { validateCanJoin, validateTeamClaim } from "../domain/validation.ts";
-import { findSaveById, findCompetitionById, findByInviteCode } from "../db/queries/save.ts";
+import {
+  findSaveById,
+  findCompetitionById,
+  findByInviteCode,
+} from "../db/queries/save.ts";
 import { listTeamIdsByNames } from "../db/queries/team.ts";
 import { addEvent } from "../db/queries/saveEvent.ts";
 
@@ -54,7 +58,7 @@ export async function addMember(input: {
   return member;
 }
 
-//function which makes the member join the save via verifying through the save's invite code 
+//function which makes the member join the save via verifying through the save's invite code
 export async function joinSave(input: {
   inviteCode: string;
   userId: string;
@@ -68,8 +72,6 @@ export async function joinSave(input: {
 
   return addMember({ saveId: save.saveId, userId });
 }
-
-
 
 export async function removeMember(input: {
   saveId: string;

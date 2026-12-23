@@ -12,7 +12,7 @@ import {
   type SeasonWideStats,
 } from "../../domain/tiebreakers.ts";
 
-export type StandingTeam = {
+type StandingTeam = {
   teamId: string;
   teamName: string;
 };
@@ -34,6 +34,7 @@ function toSeasonWideStats(team: TeamStats): SeasonWideStats {
   };
 }
 
+//applies tiebreakers to the input teams
 function getTiebreakerComparator(
   rule: Tiebreaker,
   matches: readonly MatchPlayed[],
@@ -136,6 +137,7 @@ function sortTiedGroup(
   return ordered;
 }
 
+//computes standings according to the pointsConfig and the tiebreakers rule
 export function computeStandings(input: {
   competitionId: string;
   teams: readonly StandingTeam[];
@@ -205,9 +207,7 @@ export function computeStandings(input: {
   const totals = [...byPoints.keys()].sort((a, b) => b - a);
   for (const total of totals) {
     const group = byPoints.get(total)!;
-    ordered.push(
-      ...sortTiedGroup(group, 0, matches, config, tiebreakers),
-    );
+    ordered.push(...sortTiedGroup(group, 0, matches, config, tiebreakers));
   }
 
   return ordered.map((team, index) => ({
@@ -244,12 +244,12 @@ export async function listStandings(
     [seasonCompetitionId],
   );
 
-  const teams = (
-    teamRows.rows as { teamid: string; teamname: string }[]
-  ).map((row) => ({
-    teamId: row.teamid,
-    teamName: row.teamname,
-  }));
+  const teams = (teamRows.rows as { teamid: string; teamname: string }[]).map(
+    (row) => ({
+      teamId: row.teamid,
+      teamName: row.teamname,
+    }),
+  );
 
   const matchRows = await db.query(
     `SELECT f.homeTeamId, f.awayTeamId, r.homeGoals, r.awayGoals

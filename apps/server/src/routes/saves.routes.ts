@@ -1,5 +1,11 @@
 import { Router } from "express";
-import { createSave, getSaveDetail, getSaveTeams, listSaves, startSave } from "../services/saveService";
+import {
+  createSave,
+  getSaveDetail,
+  getSaveTeams,
+  listSaves,
+  startSave,
+} from "../services/saveService";
 import {
   saveInput,
   saveIdInput,
@@ -53,19 +59,19 @@ router.post(
   },
 );
 
-router.post("/startSave",requireAuth,
+router.post(
+  "/startSave",
+  requireAuth,
   validate(startSaveInput),
-  async (req:Request,res:Response)=>{
-    const{user}=req as AuthRequest;
-    const{saveId} =req.body as StartSaveInput
+  async (req: Request, res: Response) => {
+    const { user } = req as AuthRequest;
+    const { saveId } = req.body as StartSaveInput;
 
     const result = await startSave({ saveId, actorUserId: user.id });
 
     res.status(200).json(result);
-  }
-)
-
-
+  },
+);
 
 router.get("/", requireAuth, async (req: Request, res: Response) => {
   const { user } = req as AuthRequest;
@@ -73,6 +79,7 @@ router.get("/", requireAuth, async (req: Request, res: Response) => {
   res.status(200).json({ saves });
 });
 
+//going to that saveId and seeing its fixtures
 router.get(
   "/:saveId/fixtures",
   requireAuth,
@@ -90,6 +97,8 @@ router.get(
   },
 );
 
+
+//going into that saveId and seeing the standings
 router.get(
   "/:saveId/standings",
   requireAuth,
@@ -160,4 +169,3 @@ router.get(
 );
 
 export default router;
-

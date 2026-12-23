@@ -6,9 +6,7 @@ import {
 } from "../db/queries/season";
 import { ApiError } from "../utils/ApiError";
 
-export async function createSeason(input: {
-  saveId: string;
-}): Promise<Season> {
+export async function createSeason(input: { saveId: string }): Promise<Season> {
   const { saveId } = input;
 
   return await insertSeason(saveId);

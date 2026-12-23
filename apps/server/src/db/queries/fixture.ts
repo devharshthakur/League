@@ -34,7 +34,9 @@ function normalizeFixtureRow(row: RawFixtureRow): Fixture {
   };
 }
 
-function normalizeFixtureWithResult(row: RawFixtureWithResultRow): FixtureWithResult {
+function normalizeFixtureWithResult(
+  row: RawFixtureWithResultRow,
+): FixtureWithResult {
   return {
     ...normalizeFixtureRow(row),
     homeTeamName: row.hometeamname,

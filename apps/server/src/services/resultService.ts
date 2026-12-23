@@ -18,6 +18,7 @@ import {
   insertResult,
   listResultsBySeasonCompetition,
 } from "../db/queries/result.ts";
+
 import { listSeasonTeams } from "../db/queries/seasonTeam.ts";
 import { addEvent } from "../db/queries/saveEvent.ts";
 import {
@@ -91,16 +92,9 @@ async function simulateReadyFixtures(input: {
   const { seasonCompetitionId, rngSeed, humanIds, db } = input;
 
   const fixtures = await listFixtures(seasonCompetitionId, db);
-  const results = await listResultsBySeasonCompetition(
-    seasonCompetitionId,
-    db,
-  );
+  const results = await listResultsBySeasonCompetition(seasonCompetitionId, db);
   const resolvedFixtureIds = new Set(results.map((r) => r.fixtureId));
-  const ready = fixturesReadyToSimulate(
-    fixtures,
-    humanIds,
-    resolvedFixtureIds,
-  );
+  const ready = fixturesReadyToSimulate(fixtures, humanIds, resolvedFixtureIds);
   if (ready.length === 0) {
     return [];
   }
@@ -148,10 +142,7 @@ export async function enterResult(input: {
   const currentSc =
     save.currentSeasonId == null
       ? null
-      : await findSeasonCompetition(
-          save.currentSeasonId,
-          save.competitionId,
-        );
+      : await findSeasonCompetition(save.currentSeasonId, save.competitionId);
   const currentCompetitionIds =
     currentSc == null ? [] : [currentSc.seasonCompetitionId];
 
@@ -283,10 +274,7 @@ export async function forceSimMatchday(input: {
       return { matchday, simulated: [] };
     }
 
-    const seasonTeams = await listSeasonTeams(
-      sc.seasonCompetitionId,
-      client,
-    );
+    const seasonTeams = await listSeasonTeams(sc.seasonCompetitionId, client);
     const forcedResults = await simulateFixtures({
       fixtures: forcedFixtures,
       seasonTeams,

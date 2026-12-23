@@ -22,6 +22,7 @@ export type PointsConfig = {
 };
 
 //building mini table for teams who are still tied after totalGoalDifference and totalPointsDifference
+//and returns a key value map
 export function buildMiniTable(
   matchesplayed: MatchPlayed[],
   tiedTeamIds: string[],

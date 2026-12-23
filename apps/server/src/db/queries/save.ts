@@ -109,7 +109,10 @@ export async function listInviteCodes(): Promise<Set<string>> {
   return new Set(rows.map((row) => (row as { invitecode: string }).invitecode));
 }
 
-export async function findSaveById(saveId: string, db:Db=pool): Promise<Save | null> {
+export async function findSaveById(
+  saveId: string,
+  db: Db = pool,
+): Promise<Save | null> {
   const { rows } = await db.query(
     `SELECT saveId, competitionId, hostUserId, number, name, mode,
      inviteCode, status, rngSeed, createdAt, currentSeasonId
@@ -122,7 +125,7 @@ export async function findSaveById(saveId: string, db:Db=pool): Promise<Save | n
   return raw ? normalizeSaveRow(raw) : null;
 }
 
-//activate save and set the save status active 
+//activate save and set the save status active
 export async function activateSave(
   saveId: string,
   currentSeasonId: string,
@@ -186,5 +189,3 @@ export async function listSavesForUser(
   const rawRows = rows as RawSaveRow[];
   return rawRows.map(normalizeSaveRow);
 }
-
-
